@@ -26,7 +26,8 @@ export function getEntryIdForSense(senseIndex: number): number | undefined {
     if (!senseEntryIds || senseEntryIdsSource !== vernacularWords.value) {
         senseEntryIdsSource = vernacularWords.value;
         senseEntryIds = vernacularWords.value
-            .toSorted((a, b) => a.id - b.id)
+            .slice()
+            .sort((a, b) => a.id - b.id)
             .flatMap((word) => Array<number>(word.num_senses).fill(word.id));
     }
     return senseEntryIds[senseIndex];
