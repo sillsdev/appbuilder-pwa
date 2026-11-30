@@ -61,7 +61,10 @@
     }
 </script>
 
-<form class="w-full max-w-breakpoint-md p-4" style="background-color: var(--BackgroundColor);">
+<form
+    class="w-full max-w-breakpoint-md p-4"
+    style:background-color={$themeColors['BackgroundColor']}
+>
     <div class="dy-form-control mb-4">
         <label class="w-full flex">
             <input
@@ -73,10 +76,10 @@
                 class="grow px-4 py-2 mx-2 dy-input min-w-0"
                 style:min-width="0"
                 style={convertStyle($s?.['ui.search.entry-text'])}
-                style:background-color="var(--PopupBackgroundColor)"
-                style:color="var(--SearchTextColor)"
-                style:border-color="var(--SettingsSeparatorColor)"
-                style:outline-color="var(--AccentColor)"
+                style:background-color={$themeColors['PopupBackgroundColor']}
+                style:color={$themeColors['SearchTextColor']}
+                style:border-color={$themeColors['SettingsSeparatorColor']}
+                style:outline-color={$themeColors['AccentColor']}
                 size="1"
                 inputmode="search"
                 enterkeyhint="search"
@@ -86,11 +89,11 @@
                 onclick={doSubmit}
                 class="dy-btn mx-2 flex-none"
                 style={convertStyle($s?.['ui.search.button'])}
-                style:background-color="var(--SearchButtonColor)"
-                style:color="var(--SearchButtonTextColor)"
-                style:border-color="var(--SettingsSeparatorColor)"
+                style:background-color={$themeColors['SearchButtonColor']}
+                style:color={$themeColors['SearchButtonTextColor']}
+                style:border-color={$themeColors['SettingsSeparatorColor']}
             >
-                <SearchIcon color="var(--SearchButtonTextColor)" />
+                <SearchIcon color={$themeColors['SearchButtonTextColor']} />
             </button>
         </label>
     </div>
@@ -101,8 +104,8 @@
                     <button
                         class="m-0.5 rounded-sm w-8 h-10"
                         style={convertStyle($s?.['ui.search.buttons'])}
-                        style:background-color="var(--TabBackgroundColor)"
-                        style:color="var(--TextColor)"
+                        style:background-color={$themeColors['TabBackgroundColor']}
+                        style:color={$themeColors['TextColor']}
                         onclick={(e) => addSpecialCharacter(character, e)}
                     >
                         {character}
@@ -118,13 +121,13 @@
                     type="checkbox"
                     class="dy-checkbox dy-checkbox-accent"
                     bind:checked={wholeWords}
-                    style:background-color="var(--TextHighlightColor)"
-                    style:border-color="var(--SettingsSummaryColor)"
+                    style:background-color={$themeColors['TextHighlightColor']}
+                    style:border-color={$themeColors['SettingsSummaryColor']}
                 />
                 <span
                     class="dy-label-text grow px-4"
                     style={convertStyle($s?.['ui.search.checkbox'])}
-                    style:color="var(--TextColor)"
+                    style:color={$themeColors['TextColor']}
                 >
                     <bdi>{$t['Search_Match_Whole_Words']}</bdi>
                 </span>
@@ -138,13 +141,13 @@
                     type="checkbox"
                     class="dy-checkbox dy-checkbox-accent"
                     bind:checked={matchAccents}
-                    style:background-color="var(--TextHighlightColor)"
-                    style:border-color="var(--SettingsSummaryColor)"
+                    style:background-color={$themeColors['TextHighlightColor']}
+                    style:border-color={$themeColors['SettingsSummaryColor']}
                 />
                 <span
                     class="dy-label-text grow px-4"
                     style={convertStyle($s?.['ui.search.checkbox'])}
-                    style:color="var(--TextColor)"
+                    style:color={$themeColors['TextColor']}
                 >
                     <bdi>{$t['Search_Match_Accents']}</bdi>
                 </span>

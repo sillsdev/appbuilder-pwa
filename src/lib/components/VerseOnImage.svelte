@@ -1178,7 +1178,7 @@ The verse on image component.
 
         <!-- Word Editor Pane -->
         <div class="dy-carousel-item editorPane" style="padding-top: 1rem;">
-            <div class="text-sm text-center" style="color: var(--TextColor);">
+            <div class="text-sm text-center" style:color={$themeColors['TextColor']}>
                 {$t['Text_On_Image_Highlight_Words']}
             </div>
             <div class="flex flex-row flex-wrap flex-wrap-reverse gap-5">
@@ -1187,9 +1187,10 @@ The verse on image component.
                     <div class="flex items-center">
                         <button
                             class="flex items-center text-base bg-gray-300 p-2 text-gray-500"
-                            style="{wordSelected?.uppercase
-                                ? 'color:var(--SliderProgressColor);'
-                                : ''} font-family: 'system-ui';"
+                            style:color={wordSelected?.uppercase
+                                ? $themeColors['SliderProgressColor']
+                                : ''}
+                            style:font-family="system-ui"
                             onclick={() => {
                                 if (wordSelected) {
                                     wordSelected.uppercase = true;
@@ -1199,7 +1200,7 @@ The verse on image component.
                                 width="12px"
                                 height="12px"
                                 color={wordSelected?.uppercase
-                                    ? 'var(--SliderProgressColor)'
+                                    ? $themeColors['SliderProgressColor']
                                     : '#6B7280'}
                             ></ArrowUpIcon></button
                         >
@@ -1207,9 +1208,10 @@ The verse on image component.
                     <div class="flex items-center">
                         <button
                             class="flex items-center text-base bg-gray-300 p-2 text-gray-500"
-                            style="{wordSelected?.uppercase === false
-                                ? 'color:var(--SliderProgressColor);'
-                                : ''} font-family: 'system-ui';"
+                            style:color={wordSelected?.uppercase === false
+                                ? $themeColors['SliderProgressColor']
+                                : ''}
+                            style:font-family="system-ui"
                             onclick={() => {
                                 if (wordSelected) {
                                     wordSelected.uppercase = false;
@@ -1219,7 +1221,7 @@ The verse on image component.
                                 width="12px"
                                 height="12px"
                                 color={wordSelected?.uppercase === false
-                                    ? 'var(--SliderProgressColor)'
+                                    ? $themeColors['SliderProgressColor']
                                     : '#6B7280'}
                             ></ArrowDownIcon></button
                         >
