@@ -40,10 +40,8 @@ The navbar component. We have sliders that update reactively to both font size a
         languages,
         modal,
         ModalType,
-        monoIconColor,
         theme,
         themeColors,
-        themeIsDark,
         themes
     } from '$lib/data/stores';
     import { ImageIcon, TextAppearanceIcon } from '$lib/icons';
@@ -122,7 +120,7 @@ The navbar component. We have sliders that update reactively to both font size a
         return (
             (theme === currentTheme ? '3px' : '1px') +
             ' solid ' +
-            (themeIsDark(theme) ? '#FFFFFF' : '#888888')
+            $themeColors['_buttonBorderColor']
         );
     };
 
@@ -146,7 +144,7 @@ The navbar component. We have sliders that update reactively to both font size a
             <!-- Sliders for when text appearence text size is implemented place holder no functionality-->
             {#if _showFontSize}
                 <div class="grid gap-4 items-center range-row m-2">
-                    <TextAppearanceIcon color={$monoIconColor} />
+                    <TextAppearanceIcon color={$themeColors['_iconColor']} />
                     {#if contentsMode}
                         <Slider
                             bind:value={$contentsFontSize}
@@ -164,14 +162,14 @@ The navbar component. We have sliders that update reactively to both font size a
                             max={config.mainFeatures['text-size-max'] as number}
                         />
                     {/if}
-                    <div class="text-base text-{$monoIconColor} place-self-end">
+                    <div class="text-base place-self-end" style:color={$themeColors['_iconColor']}>
                         {contentsMode ? $contentsFontSize : $bodyFontSize}
                     </div>
                 </div>
             {/if}
             {#if _showLineHeight}
                 <div class="grid gap-4 items-center range-row m-2">
-                    <ImageIcon.FormatLineSpacing color={$monoIconColor} />
+                    <ImageIcon.FormatLineSpacing color={$themeColors['_iconColor']} />
                     <Slider
                         bind:value={$bodyLineHeight}
                         {barColor}
@@ -179,20 +177,20 @@ The navbar component. We have sliders that update reactively to both font size a
                         min={100}
                         max={250}
                     />
-                    <div class="text-base text-{$monoIconColor} place-self-end">
+                    <div class="text-base place-self-end" style:color={$themeColors['_iconColor']}>
                         {formatLineHeight($bodyLineHeight)}
                     </div>
                 </div>
             {/if}
             {#if _showFonts}
                 <div class="grid gap-4 items-center range-row m-2">
-                    <ImageIcon.FontChoice color={$monoIconColor} />
+                    <ImageIcon.FontChoice color={$themeColors['_iconColor']} />
                     <button
                         class="dy-btn-sm col-span-2 rounded-sm"
                         style:border="1px dotted"
                         style:font-family={$currentFont}
                         style:font-size="large"
-                        style:color={$monoIconColor}
+                        style:color={$themeColors['_iconColor']}
                         onclick={() => modal.open(ModalType.Font)}
                     >
                         {config.fonts?.find((x) => x.family === $currentFont)?.name}

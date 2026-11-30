@@ -21,17 +21,18 @@ export const theme = persistedLocal('theme', themeDefault);
 export const themeColors = derived(theme, ($theme) => {
     const theme = config.themes?.find((x) => x.name == $theme);
     const colorSet = theme?.colorSets.find((x) => x.type === 'main');
-    return colorSet?.colors ?? {};
+    return {
+        ...(colorSet?.colors ?? {}),
+        _iconColor: themeIsDark($theme) ? 'white' : 'black',
+        _buttonBorderColor: themeIsDark($theme) ? 'white' : '#888888',
+        _bookmarkColor: '#b10000'
+    } as Record<string, string>;
 });
 
 export const themeBookColors = derived(theme, ($theme) => {
     const theme = config.themes?.find((x) => x.name == $theme);
     const colorSet = theme?.colorSets.find((x) => x.type === 'books');
     return colorSet?.colors ?? {};
-});
-
-export const monoIconColor = derived(theme, ($theme) => {
-    return themeIsDark($theme) ? 'white' : 'black';
 });
 
 /**

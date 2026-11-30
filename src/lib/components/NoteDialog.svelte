@@ -1,6 +1,6 @@
 <script lang="ts">
     import { goto } from '$app/navigation';
-    import { bodyFontSize, currentFont, monoIconColor, themeColors } from '$lib/data/stores';
+    import { bodyFontSize, currentFont, themeColors } from '$lib/data/stores';
     import { EditIcon } from '$lib/icons';
     import { resolve } from '$lib/utils/paths';
     import Modal from './Modal.svelte';
@@ -47,7 +47,7 @@
             </div>
 
             <button class="dy-btn dy-btn-ghost dy-btn-circle" onclick={onEditNote}>
-                <EditIcon color={$monoIconColor} />
+                <EditIcon color={$themeColors['_iconColor']} />
             </button>
         </div>
 

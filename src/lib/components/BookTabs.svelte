@@ -7,10 +7,10 @@ A component that displays the book tabs and allows the user to switch between th
     import {
         convertStyle,
         language,
-        monoIconColor,
         refs,
         s,
         theme,
+        themeColors,
         themeIsDark
     } from '$lib/data/stores';
 
@@ -47,7 +47,7 @@ A component that displays the book tabs and allows the user to switch between th
         <picture class:invert={themeIsDark($theme)}>
             <img
                 src={tabIcons[`./${getImageName(bookTabs?.mainType)}`]}
-                color={$monoIconColor}
+                color={$themeColors['_iconColor']}
                 height="24"
                 width="24"
                 alt={getTabTypeName(bookTabs?.mainType)}
@@ -63,7 +63,7 @@ A component that displays the book tabs and allows the user to switch between th
             <picture class:invert={themeIsDark($theme)}>
                 <img
                     src={tabIcons[`./${getImageName(bookTab.type)}`]}
-                    color={$monoIconColor}
+                    color={$themeColors['_iconColor']}
                     height="24"
                     width="24"
                     alt={getTabTypeName(bookTab.type)}

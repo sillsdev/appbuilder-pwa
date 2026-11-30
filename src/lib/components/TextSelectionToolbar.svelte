@@ -50,7 +50,7 @@ Enables users to copy, highlight, bookmark, share, and annotate selected verses.
         ]
     );
 
-    const buttonBorder = $derived('1px solid ' + (themeIsDark($theme) ? '#FFFFFF' : '#888888'));
+    const buttonBorder = $derived('1px solid ' + $themeColors['_buttonBorderColor']);
 
     let selectedVerseBookmarks = $state(-1);
     async function updateSelectedVerseBookmarks() {
@@ -237,7 +237,7 @@ Enables users to copy, highlight, bookmark, share, and annotate selected verses.
                         onclick={async function () {
                             await modifyBookmark();
                         }}
-                        fillColor="#b10000"
+                        fillColor={$themeColors['_bookmarkColor']}
                         emptyColor={iconColor}
                         filled={selectedVerseBookmarks >= 0}
                     />

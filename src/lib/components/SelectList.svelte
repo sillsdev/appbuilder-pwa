@@ -17,10 +17,8 @@ A component to display menu options in a list.
     }
 
     let hovered = $state(null);
-    const hoverColor = $derived(
-        themeIsDark($theme) ? '#444444' : $themeColors['ButtonSelectedColor']
-    );
-    const backgroundColor = $derived($s['ui.button.book-list']['background-color']);
+    const hoverColor = $derived($themeColors['ButtonSelectedColor']);
+    const backgroundColor = $derived($s?.['ui.button.book-list']['background-color']);
 
     // Function to handle span touch
     function handleHover(event) {
@@ -33,13 +31,13 @@ A component to display menu options in a list.
         hovered = null;
     }
 
-    const rowStyle = $derived(convertStyle($s['ui.button.book-list']));
+    const rowStyle = $derived(convertStyle($s?.['ui.button.book-list']));
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 {#each options as group}
     {#if group.header}
-        <div class="flex items-center" style={convertStyle($s['ui.text.book-group-title'])}>
+        <div class="flex items-center" style={convertStyle($s?.['ui.text.book-group-title'])}>
             {group.header}
         </div>
     {/if}

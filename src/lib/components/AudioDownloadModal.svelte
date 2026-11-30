@@ -13,7 +13,14 @@ Audio Download Modal Dialog component.
         pickMusicDirectory,
         STORAGE_CHOICE_KEY
     } from '$lib/data/audioFileSystem';
-    import { modal as alert, ModalType, refs, t, userSettings } from '$lib/data/stores';
+    import {
+        modal as alert,
+        ModalType,
+        refs,
+        t,
+        themeColors,
+        userSettings
+    } from '$lib/data/stores';
     import { getWorker } from '$lib/download-worker/workerSingleton';
     import { CheckboxIcon, CheckboxOutlineIcon } from '$lib/icons';
     import { onDestroy, tick } from 'svelte';
@@ -248,8 +255,15 @@ Audio Download Modal Dialog component.
                     class="message-progress"
                     style="padding-left: 20px; padding-right: 20px; padding-top: 20px; padding-bottom: 20px;"
                 >
-                    <div class="w-full h-1 dy-progress bg-[#e4e4e4]">
-                        <div class="h-full bg-black" style="width: {downloadProgress}%"></div>
+                    <div
+                        class="w-full h-1 dy-progress"
+                        style:background-color={$themeColors['SliderBarColor']}
+                    >
+                        <div
+                            class="h-full"
+                            style:width="{downloadProgress}%"
+                            style:background-color={$themeColors['SliderProgressColor']}
+                        ></div>
                     </div>
                 </div>
             </div>

@@ -12,7 +12,6 @@ The verse on image component.
         currentFont,
         direction,
         fontChoices,
-        monoIconColor,
         refs,
         s,
         selectedVerses,
@@ -991,7 +990,7 @@ The verse on image component.
                             document.getElementById('fileInput')?.click();
                         }}
                     >
-                        <ImagesIcon color={$monoIconColor} />
+                        <ImagesIcon color={$themeColors['_iconColor']} />
                     </button>
                     <input
                         type="file"
@@ -1061,7 +1060,7 @@ The verse on image component.
             <!-- Font size slider -->
             <div class="flex flex-row flex-nowrap items-center editorPane_slider">
                 <div style="margin-right: 1rem;">
-                    <TextAppearanceIcon color={$monoIconColor} size="1.5rem" />
+                    <TextAppearanceIcon color={$themeColors['_iconColor']} size="1.5rem" />
                 </div>
                 <div class="grid grid-cols-1" style="width: 100%;">
                     <Slider
@@ -1077,7 +1076,7 @@ The verse on image component.
             <!-- Letter spacing? slider -->
             <div class="flex flex-row flex-nowrap items-center editorPane_slider">
                 <div style="margin-right: 1rem;">
-                    <ImageIcon.LetterSpacing color={$monoIconColor} size="1.5rem" />
+                    <ImageIcon.LetterSpacing color={$themeColors['_iconColor']} size="1.5rem" />
                 </div>
                 <div class="grid grid-cols-1" style="width: 100%;">
                     <Slider
@@ -1134,7 +1133,7 @@ The verse on image component.
             <!-- Line height slider -->
             <div class="flex flex-row flex-nowrap items-center editorPane_slider">
                 <div style="margin-right: 1rem;">
-                    <ImageIcon.FormatLineSpacing color={$monoIconColor} size="1.5rem" />
+                    <ImageIcon.FormatLineSpacing color={$themeColors['_iconColor']} size="1.5rem" />
                 </div>
                 <div class="grid grid-cols-1" style="width: 100%;">
                     <Slider
@@ -1150,7 +1149,7 @@ The verse on image component.
             <!-- Width slider -->
             <div class="flex flex-row flex-nowrap items-center editorPane_slider">
                 <div style="margin-right: 1rem;">
-                    <ImageIcon.TextWidth color={$monoIconColor} size="1.5rem" />
+                    <ImageIcon.TextWidth color={$themeColors['_iconColor']} size="1.5rem" />
                 </div>
                 <div class="grid grid-cols-1" style="width: 100%;">
                     <Slider
@@ -1187,9 +1186,7 @@ The verse on image component.
                     <div class="flex items-center">
                         <button
                             class="flex items-center text-base bg-gray-300 p-2 text-gray-500"
-                            style:color={wordSelected?.uppercase
-                                ? $themeColors['SliderProgressColor']
-                                : ''}
+                            style:color={wordSelected?.uppercase ? progressColor : ''}
                             style:font-family="system-ui"
                             onclick={() => {
                                 if (wordSelected) {
@@ -1199,18 +1196,14 @@ The verse on image component.
                             >A<ArrowUpIcon
                                 width="12px"
                                 height="12px"
-                                color={wordSelected?.uppercase
-                                    ? $themeColors['SliderProgressColor']
-                                    : '#6B7280'}
+                                color={wordSelected?.uppercase ? progressColor : barColor}
                             ></ArrowUpIcon></button
                         >
                     </div>
                     <div class="flex items-center">
                         <button
                             class="flex items-center text-base bg-gray-300 p-2 text-gray-500"
-                            style:color={wordSelected?.uppercase === false
-                                ? $themeColors['SliderProgressColor']
-                                : ''}
+                            style:color={wordSelected?.uppercase === false ? progressColor : ''}
                             style:font-family="system-ui"
                             onclick={() => {
                                 if (wordSelected) {
@@ -1220,9 +1213,7 @@ The verse on image component.
                             >a<ArrowDownIcon
                                 width="12px"
                                 height="12px"
-                                color={wordSelected?.uppercase === false
-                                    ? $themeColors['SliderProgressColor']
-                                    : '#6B7280'}
+                                color={wordSelected?.uppercase === false ? progressColor : barColor}
                             ></ArrowDownIcon></button
                         >
                     </div>
@@ -1273,7 +1264,7 @@ The verse on image component.
             <!-- Shadow slider -->
             <div class="flex flex-row flex-nowrap items-center editorPane_slider">
                 <div style="margin-right: 1rem;">
-                    <ImageIcon.ResizeArrows color={$monoIconColor} size="1.5rem" />
+                    <ImageIcon.ResizeArrows color={$themeColors['_iconColor']} size="1.5rem" />
                 </div>
                 <div class="grid grid-cols-1" style="width: 100%;">
                     <Slider
@@ -1292,7 +1283,7 @@ The verse on image component.
             <!-- Image brightness slider -->
             <div class="flex flex-row flex-nowrap items-center editorPane_slider">
                 <div style="margin-right: 1rem;">
-                    <ImageIcon.Brightness color={$monoIconColor} size="1.5rem" />
+                    <ImageIcon.Brightness color={$themeColors['_iconColor']} size="1.5rem" />
                 </div>
                 <div class="grid grid-cols-1" style="width: 100%;">
                     <Slider
@@ -1308,7 +1299,7 @@ The verse on image component.
             <!-- Image contrast slider -->
             <div class="flex flex-row flex-nowrap items-center editorPane_slider">
                 <div style="margin-right: 1rem;">
-                    <ImageIcon.Contrast color={$monoIconColor} size="1.5rem" />
+                    <ImageIcon.Contrast color={$themeColors['_iconColor']} size="1.5rem" />
                 </div>
                 <div class="grid grid-cols-1" style="width: 100%;">
                     <Slider
@@ -1324,7 +1315,7 @@ The verse on image component.
             <!-- Image saturation slider -->
             <div class="flex flex-row flex-nowrap items-center editorPane_slider">
                 <div style="margin-right: 1rem;">
-                    <ImageIcon.Saturation color={$monoIconColor} size="1.5rem" />
+                    <ImageIcon.Saturation color={$themeColors['_iconColor']} size="1.5rem" />
                 </div>
                 <div class="grid grid-cols-1" style="width: 100%;">
                     <Slider
@@ -1343,7 +1334,7 @@ The verse on image component.
             <!-- Image blur slider -->
             <div class="flex flex-row flex-nowrap items-center editorPane_slider">
                 <div style="margin-right: 1rem;">
-                    <ImageIcon.Blur color={$monoIconColor} size="1.5rem" />
+                    <ImageIcon.Blur color={$themeColors['_iconColor']} size="1.5rem" />
                 </div>
                 <div class="grid grid-cols-1" style="width: 100%;">
                     <Slider bind:value={imageBlur} {barColor} {progressColor} min={0} max={15} />
@@ -1378,7 +1369,7 @@ The verse on image component.
             <!-- Reference font size slider -->
             <div class="flex flex-row flex-nowrap items-center editorPane_slider">
                 <div style="margin-right: 1rem;">
-                    <TextAppearanceIcon color={$monoIconColor} size="1.5rem" />
+                    <TextAppearanceIcon color={$themeColors['_iconColor']} size="1.5rem" />
                 </div>
                 <div class="grid grid-cols-1" style="width: 100%;">
                     <Slider

@@ -4,7 +4,7 @@ A drop-down menu for use in ColorCard, HistoryCard, and IconCard.
 Dispatches a menuaction event when an option is selected from the menu.
 -->
 <script lang="ts">
-    import { backgroundColor, monoIconColor, themeColors } from '$lib/data/stores';
+    import { backgroundColor, themeColors } from '$lib/data/stores';
     import MoreVertIcon from '$lib/icons/MoreVertIcon.svelte';
 
     let { menuaction, actions = [''] } = $props();
@@ -23,7 +23,7 @@ Dispatches a menuaction event when an option is selected from the menu.
 <div class="dy-dropdown dy-dropdown-bottom dy-dropdown-end">
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div tabindex="0" class="dy-btn dy-btn-ghost p-1">
-        <MoreVertIcon color={$monoIconColor} />
+        <MoreVertIcon color={$themeColors['_iconColor']} />
     </div>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <ul
@@ -36,7 +36,7 @@ Dispatches a menuaction event when an option is selected from the menu.
             <!-- svelte-ignore a11y_click_events_have_key_events -->
             <!-- svelte-ignore a11y_missing_attribute -->
             <!-- svelte-ignore a11y_no_static_element_interactions -->
-            <li><a color={$monoIconColor} onclick={() => handleAction(a)}>{a}</a></li>
+            <li><a color={$themeColors['_iconColor']} onclick={() => handleAction(a)}>{a}</a></li>
         {/each}
     </ul>
 </div>
