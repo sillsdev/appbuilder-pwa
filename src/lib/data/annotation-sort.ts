@@ -47,14 +47,16 @@ export function compareColor(a: HighlightItem, b: HighlightItem) {
     }
 }
 
+// `Array.prototype.toSorted` is not available before Safari 16.0, so this
+// helper copies the array and sorts in place for broad browser support.
 export function toSorted<T extends Annotation>(items: T[], sortType: Sort) {
     if (sortType === Sort.Reference) {
-        return items.toSorted(compareReference);
+        return [...items].sort(compareReference);
     } else if (sortType === Sort.Date) {
-        return items.toSorted(compareDate);
+        return [...items].sort(compareDate);
     } else if (sortType === Sort.Color) {
         //@ts-expect-error I don't know how to specify that this only be for Highlights - Aidan
-        return items.toSorted(compareColor);
+        return [...items].sort(compareColor);
     }
     return items;
 }
