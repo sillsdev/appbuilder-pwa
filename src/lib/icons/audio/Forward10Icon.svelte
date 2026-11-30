@@ -1,26 +1,28 @@
 <script lang="ts">
+    import { iconDefaults, type IconProps } from '../common';
+
     // Forward 10 from https://github.com/google/material-design-icons/blob/1cdf3a193b7df33246abf562250e9b9f918e5ca7/src/av/forward_10/materialiconsoutlined/24px.svg
     // Filled = 1
     // Weight = 400
     // Grade = 0
     // Optical size = 24px
-    let { color = 'black' } = $props();
+    let { color = $iconDefaults.color, size = $iconDefaults.size }: IconProps = $props();
 </script>
 
 <svg
     fill={color}
     xmlns="http://www.w3.org/2000/svg"
     enable-background="new 0 0 24 24"
-    height="24"
+    height={size}
     viewBox="0 0 24 24"
-    width="24"
+    width={size}
 >
     <g
-        ><rect fill="none" height="24" width="24" /><rect fill="none" height="24" width="24" /><rect
+        ><rect fill="none" height={size} width={size} /><rect
             fill="none"
-            height="24"
-            width="24"
-        /></g
+            height={size}
+            width={size}
+        /><rect fill="none" height={size} width={size} /></g
     ><g
         ><g /><g>
             <path

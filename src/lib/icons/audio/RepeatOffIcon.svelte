@@ -1,7 +1,9 @@
 <script lang="ts">
+    import { iconDefaults, type IconProps } from '../common';
+
     // From app-builders/source/scripture/app-android-scripture/src/main/res/drawable-xxxhdpi/ic_repeat_off_black_24.png
     // Converted with https://vectorizer.ai/
-    let { size = 24, color = 'black' } = $props();
+    let { size = $iconDefaults.size, color = $iconDefaults.color }: IconProps = $props();
 </script>
 
 <svg

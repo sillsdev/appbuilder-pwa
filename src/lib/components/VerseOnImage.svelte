@@ -1194,8 +1194,7 @@ The verse on image component.
                                 }
                             }}
                             >A<ArrowUpIcon
-                                width="12px"
-                                height="12px"
+                                size={12}
                                 color={wordSelected?.uppercase ? progressColor : barColor}
                             ></ArrowUpIcon></button
                         >
@@ -1211,8 +1210,7 @@ The verse on image component.
                                 }
                             }}
                             >a<ArrowDownIcon
-                                width="12px"
-                                height="12px"
+                                size={12}
                                 color={wordSelected?.uppercase === false ? progressColor : barColor}
                             ></ArrowDownIcon></button
                         >

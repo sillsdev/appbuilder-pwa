@@ -1,13 +1,15 @@
 <script lang="ts">
+    import { iconDefaults, type IconProps } from './common';
+
     // Open In New from https://fonts.google.com/icons
     // Filled = 1
     // Weight = 400
     // Grade = 0
     // Optical size = 24px
-    let { color = 'black' } = $props();
+    let { color = $iconDefaults.color, size = $iconDefaults.size }: IconProps = $props();
 </script>
 
-<svg fill={color} xmlns="http://www.w3.org/2000/svg" height="24" width="24"
+<svg fill={color} xmlns="http://www.w3.org/2000/svg" height={size} width={size}
     ><path
         d="M5 21q-.825 0-1.413-.587Q3 19.825 3 19V5q0-.825.587-1.413Q4.175 3 5 3h7v2H5v14h14v-7h2v7q0 .825-.587 1.413Q19.825 21 19 21Zm4.7-5.3-1.4-1.4L17.6 5H14V3h7v7h-2V6.4Z"
     /></svg

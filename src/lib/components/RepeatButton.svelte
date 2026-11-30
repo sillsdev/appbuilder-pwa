@@ -1,17 +1,21 @@
 <script lang="ts">
     import { AudioIcon } from '$lib/icons';
+    import { iconDefaults, type IconProps } from '$lib/icons/common';
     import type { Component } from 'svelte';
 
-    interface Props {
-        color?: string;
-        size?: number;
+    interface Props extends IconProps {
         onclick: () => any;
         state: 'repeatPage' | 'repeatSelection' | 'continue' | 'stop';
     }
 
-    let { color = 'black', size = 24, onclick, state = 'stop' }: Props = $props();
+    let {
+        color = $iconDefaults.color,
+        size = $iconDefaults.size,
+        onclick,
+        state = 'stop'
+    }: Props = $props();
 
-    const state_map: Record<string, Component<{ color: string; size: number }>> = {
+    const state_map: Record<string, Component<IconProps>> = {
         repeatPage: AudioIcon.Repeat,
         repeatSelection: AudioIcon.RepeatOne,
         continue: AudioIcon.RepeatOff,
