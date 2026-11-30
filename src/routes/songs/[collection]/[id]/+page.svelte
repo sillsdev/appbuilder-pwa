@@ -16,7 +16,11 @@
     let { data }: Props = $props();
 
     const showSearch = !!config.mainFeatures['search'];
-    let tabs = $derived([$t['Song_List_By_Number'], $t['Song_List_By_Title']]);
+    let tabs = $derived([
+        $t['Song_List_By_Number'],
+        $t['Song_List_By_Title'],
+        $t['Song_List_By_Favorite']
+    ]);
     let curTab = $state(0);
     function changeTab(newTab: number) {
         curTab = newTab;
