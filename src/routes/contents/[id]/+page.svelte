@@ -18,7 +18,6 @@
         language,
         modal,
         ModalType,
-        monoIconColor,
         refs,
         s,
         themeColors
@@ -337,7 +336,7 @@
                                     class="contents-item-audio-image"
                                     onclick={(event) => playAudio(event, item)}
                                 >
-                                    <AudioIcon.Volume color={$monoIconColor} />
+                                    <AudioIcon.Volume color={$themeColors['_iconColor']} />
                                 </div>
                             {/if}
 

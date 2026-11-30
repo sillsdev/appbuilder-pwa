@@ -1,7 +1,9 @@
 <script lang="ts">
+    import { iconDefaults, type IconProps } from '../common';
+
     // From app-builders/source/scripture/app-android-scripture/src/main/res/drawable-xxxhdpi/ic_play_repeat_black_24.png
     // Converted with https://vectorizer.ai/
-    let { color = 'black' } = $props();
+    let { color = $iconDefaults.color, size = $iconDefaults.size }: IconProps = $props();
 </script>
 
 <svg
@@ -9,8 +11,8 @@
     fill={color}
     version="1.1"
     viewBox="0 0 96 96"
-    height="24"
-    width="24"
+    height={size}
+    width={size}
 >
     <path
         d="M 77.88 1.38 L 92.26 15.51 A 1.31 1.29 44.7 0 1 92.28 17.35 L 77.74 32.01 Q 76.84 32.92 76.85 31.61 L 76.96 20.94 A 0.97 0.92 0.3 0 0 75.99 20.01 L 16.69 20.18 A 0.54 0.51 0.5 0 0 16.15 20.68 L 16.04 29.31 A 0.58 0.48 -89.4 0 1 15.56 29.88 L 9.68 29.87 A 0.56 0.51 -90.0 0 1 9.17 29.31 L 9.02 13.86 A 0.88 0.85 -0.3 0 1 9.90 13.00 L 76.34 13.00 A 0.66 0.66 87.7 0 0 77.00 12.34 L 77.00 1.74 Q 77.00 0.51 77.88 1.38 Z"

@@ -152,7 +152,7 @@
     {#if deferredPrompt}
         <button
             class="dy-btn border-none rounded-lg px-10 h-auto py-3.5 text-base font-semibold mt-5 mb-3.5 normal-case"
-            style={convertStyle($s['ui.share.button'])}
+            style={convertStyle($s?.['ui.share.button'])}
             disabled={installing}
             onclick={install}
         >
@@ -160,7 +160,9 @@
         </button>
     {/if}
 
-    <p class="text-base font-medium min-h-[22px]" style:color="#276749">{statusText}</p>
+    <p class="text-base font-medium min-h-[22px]" style={convertStyle($s?.['ui.dialog.button'])}>
+        {statusText}
+    </p>
     {#if showIosSteps}
         <p class="text-base leading-[1.9] max-w-[300px]">
             {iosStepsText}

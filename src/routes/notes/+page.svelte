@@ -7,7 +7,7 @@
     import { shareAnnotation, shareAnnotations } from '$lib/data/annotation-share';
     import { Sort, toSorted } from '$lib/data/annotation-sort';
     import { removeNote, type NoteItem } from '$lib/data/notes';
-    import { actionBarColor, bodyFontSize, monoIconColor, refs, t } from '$lib/data/stores';
+    import { actionBarColor, bodyFontSize, refs, t, themeColors } from '$lib/data/stores';
     import { NoteIcon } from '$lib/icons';
     import ShareIcon from '$lib/icons/ShareIcon.svelte';
     import { formatDate } from '$lib/scripts/dateUtils';
@@ -108,7 +108,7 @@
                 }}
                 <IconCard menuaction={(e) => handleMenuaction(e, n)} {...iconCard}>
                     {#snippet icon()}
-                        <NoteIcon color={$monoIconColor} />
+                        <NoteIcon color={$themeColors['_iconColor']} />
                     {/snippet}
                 </IconCard>
             {/each}

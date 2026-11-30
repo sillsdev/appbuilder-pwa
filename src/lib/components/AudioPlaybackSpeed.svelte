@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { monoIconColor, t, userSettings } from '$lib/data/stores';
+    import { t, themeColors, userSettings } from '$lib/data/stores';
     import Modal from './Modal.svelte';
 
     let modalId = 'playback';
@@ -30,7 +30,7 @@
 </script>
 
 <Modal bind:dialog={modalThis} id={modalId}>
-    <div style="color: {$monoIconColor}">
+    <div style:color={$themeColors['_iconColor']}>
         <h1>
             <b>{$t['Settings_Audio_Speed']}</b>
         </h1>

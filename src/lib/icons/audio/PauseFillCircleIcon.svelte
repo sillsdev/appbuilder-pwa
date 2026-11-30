@@ -1,10 +1,12 @@
 <script lang="ts">
+    import { iconDefaults, type IconProps } from '../common';
+
     // Pause Circle from https://fonts.google.com/icons
     // Filled = 1
     // Weight = 400
     // Grade = 0
     // Optical size = 24px
-    let { color = 'black', size = 24 } = $props();
+    let { color = $iconDefaults.color, size = $iconDefaults.size }: IconProps = $props();
 </script>
 
 <svg

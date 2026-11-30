@@ -122,7 +122,7 @@
         <div class="mt-8 p-4 bg-gray-100 rounded-lg">
             <h3 class="font-bold mb-2">Usage Example:</h3>
             <pre class="text-sm bg-white p-2 rounded-sm border"><code
-                    >&lt;PlayIcon size="{selectedSize}" color="{selectedColor}" /&gt;</code
+                    >&lt;PlayIcon size="{selectedSize}" color={selectedColor} /&gt;</code
                 ></pre>
             <div class="mt-2 text-sm text-gray-600">
                 <strong>Total Icons:</strong>

@@ -1,6 +1,8 @@
 <script lang="ts">
+    import { iconDefaults, type IconProps } from './common';
+
     // Hand drawn by Aidan Jones using InkScape
-    let { color = 'black', size = 24 }: { color?: string; size?: number | string } = $props();
+    let { color = $iconDefaults.color, size = $iconDefaults.size }: IconProps = $props();
 </script>
 
 <svg

@@ -7,7 +7,7 @@
     import { shareAnnotation, shareAnnotations } from '$lib/data/annotation-share';
     import { Sort, toSorted } from '$lib/data/annotation-sort';
     import { removeBookmark, type BookmarkItem } from '$lib/data/bookmarks';
-    import { actionBarColor, bodyFontSize, refs, t } from '$lib/data/stores';
+    import { actionBarColor, bodyFontSize, refs, t, themeColors } from '$lib/data/stores';
     import { BookmarkIcon } from '$lib/icons';
     import ShareIcon from '$lib/icons/ShareIcon.svelte';
     import { formatDate } from '$lib/scripts/dateUtils';
@@ -106,7 +106,7 @@
                 }}
                 <IconCard menuaction={(e) => handleMenuAction(e, b)} {...iconCard}>
                     {#snippet icon()}
-                        <BookmarkIcon color="#b10000" />
+                        <BookmarkIcon color={$themeColors['_bookmarkColor']} />
                     {/snippet}
                 </IconCard>
             {/each}

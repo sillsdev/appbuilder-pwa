@@ -1,10 +1,12 @@
 <script lang="ts">
+    import { iconDefaults, type IconProps } from './common';
+
     // Check from https://fonts.google.com/icons
-    // 'FILL' 0,
-    // 'wght' 400,
-    // 'GRAD' 0,
-    // 'opsz' 24
-    let { color = 'black', size = 24 } = $props();
+    // Filled = 0
+    // Weight = 400
+    // Grade = 0
+    // Optical size = 24px
+    let { color = $iconDefaults.color, size = $iconDefaults.size }: IconProps = $props();
 </script>
 
 <svg

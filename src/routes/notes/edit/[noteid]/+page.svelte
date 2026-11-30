@@ -1,7 +1,14 @@
 <script lang="ts">
     import Navbar from '$lib/components/Navbar.svelte';
     import { addNote, editNote, removeNote } from '$lib/data/notes';
-    import { actionBarColor, convertStyle, s, selectedVerses, t } from '$lib/data/stores';
+    import {
+        actionBarColor,
+        convertStyle,
+        s,
+        selectedVerses,
+        t,
+        themeColors
+    } from '$lib/data/stores';
     import { triggerAnnotationHint } from '$lib/data/stores/annotation';
     import { CheckIcon, DeleteIcon } from '$lib/icons';
     import { onMount } from 'svelte';
@@ -112,10 +119,10 @@
             bind:value={text}
             class="dy-textarea w-full h-5/6 shadow-md"
             style={convertStyle($s?.['ui.search.entry-text'])}
-            style:color="var(--SearchTextColor)"
-            style:border-color="var(--SettingsSeparatorColor)"
-            style:background-color="var(--PopupBackgroundColor)"
-            style:outline-color="var(--AccentColor)"
+            style:color={$themeColors['SearchTextColor']}
+            style:border-color={$themeColors['SettingsSeparatorColor']}
+            style:background-color={$themeColors['PopupBackgroundColor']}
+            style:outline-color={$themeColors['AccentColor']}
         >
         </textarea>
     </div>
@@ -126,5 +133,13 @@
         width: 100%;
         height: 100%;
         position: fixed;
+    }
+
+    .dy-textarea {
+        border-color: var(--TextColor);
+    }
+
+    .dy-textarea:focus {
+        outline: 2px solid var(--PrimaryColor);
     }
 </style>

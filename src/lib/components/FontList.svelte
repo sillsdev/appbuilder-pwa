@@ -5,7 +5,7 @@ Font list component.
 
 <script lang="ts">
     import config from '$assets/config';
-    import { fontChoices, monoIconColor, themeColors } from '$lib/data/stores';
+    import { fontChoices, themeColors } from '$lib/data/stores';
 
     interface Props {
         selectedFont?: string;
@@ -22,7 +22,7 @@ Font list component.
                 style:background-color={font === selectedFont
                     ? $themeColors['ButtonSelectedColor']
                     : ''}
-                style:color={$monoIconColor}
+                style:color={$themeColors['_iconColor']}
                 style:font-family={font}
                 type="button"
             >

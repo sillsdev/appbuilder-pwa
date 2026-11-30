@@ -11,12 +11,12 @@
         layout,
         Layout,
         layoutSelected,
-        monoIconColor,
         refs,
         selectedLayouts,
         showCollection,
         t,
-        testLayouts
+        testLayouts,
+        themeColors
     } from '$lib/data/stores';
     import { CheckIcon, SideBySideIcon, SinglePaneIcon, VerseByVerseIcon } from '$lib/icons';
 
@@ -86,11 +86,11 @@
 <!--The background color of the icons should be the DialogBackgroundColor color.-->
 {#snippet icon(mode: Layout)}
     {#if mode === Layout.Single}
-        <SinglePaneIcon color={$monoIconColor} />
+        <SinglePaneIcon color={$themeColors['_iconColor']} />
     {:else if mode === Layout.Two}
-        <SideBySideIcon color={$monoIconColor} />
+        <SideBySideIcon color={$themeColors['_iconColor']} />
     {:else}
-        <VerseByVerseIcon color={$monoIconColor} />
+        <VerseByVerseIcon color={$themeColors['_iconColor']} />
     {/if}
 {/snippet}
 <div class="grid grid-rows-[auto_1fr]" style="height:100vh;height:100dvh;">
