@@ -19,7 +19,7 @@
     let tabs = $derived([
         $t['Song_List_By_Number'],
         $t['Song_List_By_Title'],
-        $t['Song_List_By_Favorite']
+        $t['Song_List_Favorites']
     ]);
     let curTab = $state(0);
     function changeTab(newTab: number) {
@@ -40,6 +40,7 @@
             verse: $nextRef.verse
         });
     }
+    console.log(tabs);
 </script>
 
 <div class="grid grid-rows-[auto_1fr] h-screen overflow-y-auto" style:font-size="{$bodyFontSize}px">
