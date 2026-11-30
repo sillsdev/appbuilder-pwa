@@ -123,13 +123,9 @@
     function goToDailyReference(item: PlanDataItem, ref: string, index: number) {
         // Only go to reference if in an active plan
         if (inUse) {
-            let currentBookCollectionId = $refs.collection;
-            console.log($refs);
-            const [collection, book, fromChapter, toChapter, verseRanges] = getReferenceFromString(
-                ref,
-                scriptureConfig.bookCollections
-            );
-            const [fromVerse, toVerse, separator] = verseRanges[0];
+            const [_collection, book, _fromChapter, toChapter, verseRanges] =
+                getReferenceFromString(ref, scriptureConfig.bookCollections);
+            const [fromVerse, toVerse, _separator] = verseRanges[0];
             if (checkReference(book, toChapter)) {
                 let destinationVerse = fromVerse === -1 ? 1 : fromVerse;
                 getNextPlanReference(data.planData.id, item, index).then(
