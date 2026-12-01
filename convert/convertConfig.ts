@@ -296,7 +296,7 @@ export function parseCustomTags(styles: ScriptureConfig['styles']) {
                     .map((s) => s.name.split('.').at(1))
                     .filter((s) => {
                         if (s) {
-                            const ret = /^[a-z-]+([1-9][0-9]*)?$/.test(s);
+                            const ret = /^[a-z-]+[1-9]?$/.test(s);
                             if (!ret) {
                                 console.log(`⚠️ Skipping invalid custom SFM tag: '${s}'`);
                             }

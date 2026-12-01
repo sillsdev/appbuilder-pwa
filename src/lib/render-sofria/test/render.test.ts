@@ -1599,10 +1599,12 @@ describe('custom tags', () => {
         expect(
             parseCustomTags([
                 ...styles,
-                { name: '.LW', type: 'character', category: 'custom', properties: {} }
+                { name: '.LW', type: 'character', category: 'custom', properties: {} },
+                { name: '.la21', type: 'character', category: 'custom', properties: {} }
             ])
         ).toEqual({ paragraph: ['lp'], char: ['lw'] });
         expect(mockLog).toHaveBeenCalledWith(`⚠️ Skipping invalid custom SFM tag: 'LW'`);
+        expect(mockLog).toHaveBeenCalledWith(`⚠️ Skipping invalid custom SFM tag: 'la21'`);
     });
 
     test('custom paragraph tags are rendered', () => {
