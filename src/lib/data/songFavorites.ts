@@ -75,6 +75,10 @@ export async function getSongFavoritesByCollection(item: {
     return result;
 }
 
+function test() {
+    //addSongFavorites( )
+}
+
 function notifyUpdated() {
     songFavoritesLastUpdated.set(Date.now());
     invalidate('note:songFavorites');
