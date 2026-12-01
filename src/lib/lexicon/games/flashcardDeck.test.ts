@@ -1,0 +1,116 @@
+import { describe, expect, test } from 'vitest';
+import {
+    decodeGlosses,
+    FlashcardDeck,
+    getAvailableWritingSystems,
+    getPartOfSpeech,
+    getSelectedCodes,
+    removePartOfSpeech,
+    type FlashcardEntry
+} from './flashcardDeck';
+
+function entry(id: number, summary: string, glosses: Record<string, string> | null = null) {
+    return { id, name: `w${id}`, summary, glosses } satisfies FlashcardEntry;
+}
+
+const bySummary = (e: FlashcardEntry) => e.summary;
+
+describe('FlashcardDeck', () => {
+    test('skips entries without a gloss and wraps round', () => {
+        const deck = new FlashcardDeck([entry(0, 'a'), entry(1, ''), entry(2, 'c')], bySummary);
+        expect(deck.moveToFirst()).toBe(true);
+        expect(deck.getCurrentEntry()?.id).toBe(0);
+        deck.moveNext();
+        expect(deck.getCurrentEntry()?.id).toBe(2);
+        deck.moveNext();
+        expect(deck.getCurrentEntry()?.id).toBe(0);
+        deck.movePrevious();
+        expect(deck.getCurrentEntry()?.id).toBe(2);
+        expect(deck.peekNext()?.id).toBe(0);
+        expect(deck.peekPrevious()?.id).toBe(0);
+    });
+
+    test('has no card when no entry has a gloss', () => {
+        const deck = new FlashcardDeck([entry(0, ''), entry(1, ' ')], bySummary);
+        expect(deck.shuffle(1)).toBe(false);
+        expect(deck.hasCurrentCard()).toBe(false);
+        expect(deck.getCurrentGloss()).toBe('');
+    });
+
+    test('the same seed gives the same order, and restore keeps the position', () => {
+        const entries = Array.from({ length: 50 }, (_, i) => entry(i, `g${i}`));
+        const a = new FlashcardDeck(entries, bySummary);
+        const b = new FlashcardDeck(entries, bySummary);
+        a.shuffle(12345);
+        b.shuffle(12345);
+        expect(a.getOrder()).toEqual(b.getOrder());
+        expect([...a.getOrder()].sort((x, y) => x - y)).toEqual(entries.map((e) => e.id));
+
+        a.moveNext();
+        a.moveNext();
+        const c = new FlashcardDeck(entries, bySummary);
+        c.restore(a.seed, a.entryCount, a.position);
+        expect(c.getCurrentEntry()?.id).toBe(a.getCurrentEntry()?.id);
+
+        const d = new FlashcardDeck(entries.slice(1), bySummary);
+        d.restore(a.seed, a.entryCount, a.position);
+        expect(d.hasCurrentCard()).toBe(false);
+    });
+
+    test('refreshGlosses moves on when the current card loses its gloss', () => {
+        let lang = 'en';
+        const entries = [
+            entry(0, '', { en: 'one' }),
+            entry(1, '', { en: 'two', fr: 'deux' }),
+            entry(2, '', { fr: 'trois' })
+        ];
+        const deck = new FlashcardDeck(entries, (e) => e.glosses?.[lang] ?? '');
+        deck.moveToFirst();
+        expect(deck.getCurrentEntry()?.id).toBe(0);
+        lang = 'fr';
+        expect(deck.refreshGlosses()).toBe(true);
+        expect(deck.getCurrentEntry()?.id).toBe(1);
+        lang = 'de';
+        expect(deck.refreshGlosses()).toBe(false);
+        expect(deck.hasCurrentCard()).toBe(false);
+    });
+});
+
+describe('gloss helpers', () => {
+    test('part of speech', () => {
+        expect(getPartOfSpeech('{n.} dog')).toBe('n.');
+        expect(getPartOfSpeech('dog')).toBe('');
+        expect(removePartOfSpeech('{n.} dog')).toBe('dog');
+        expect(removePartOfSpeech('dog ')).toBe('dog');
+    });
+
+    test('decodeGlosses', () => {
+        expect(decodeGlosses('en=dog\nfr= chien \nxx=\n=bad')).toEqual({ en: 'dog', fr: 'chien' });
+        expect(decodeGlosses('')).toEqual({});
+        expect(decodeGlosses(null)).toEqual({});
+    });
+
+    const writingSystems = [
+        { code: 'nko', type: 'main|gloss' },
+        { code: 'en', type: 'gloss' },
+        { code: 'fr', type: 'gloss', features: { 'summary-gloss': true } },
+        { code: 'de', type: 'gloss' }
+    ];
+
+    test('available languages are non-vernacular gloss languages used by entries', () => {
+        const entries = [entry(0, '', { nko: 'x', fr: 'a' }), entry(1, '', { en: 'b' })];
+        expect(getAvailableWritingSystems(writingSystems, entries).map((ws) => ws.code)).toEqual([
+            'en',
+            'fr'
+        ]);
+    });
+
+    test('selected codes default to the summary gloss language', () => {
+        const available = writingSystems.slice(1, 3);
+        expect(getSelectedCodes(writingSystems, available, [])).toEqual(['fr']);
+        expect(getSelectedCodes(writingSystems, available, ['de'])).toEqual(['fr']);
+        expect(getSelectedCodes(writingSystems, available, ['fr', 'en'])).toEqual(['en', 'fr']);
+        expect(getSelectedCodes(writingSystems, [writingSystems[1]], [])).toEqual(['en']);
+        expect(getSelectedCodes(writingSystems, [], ['en'])).toEqual([]);
+    });
+});

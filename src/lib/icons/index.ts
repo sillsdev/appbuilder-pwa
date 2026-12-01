@@ -24,12 +24,14 @@ import DownloadDoneIcon from './DownloadDoneIcon.svelte';
 import DownloadIcon from './DownloadIcon.svelte';
 import DropdownIcon from './DropdownIcon.svelte';
 import EditIcon from './EditIcon.svelte';
+import FlashcardsIcon from './FlashcardsIcon.svelte';
 import HamburgerIcon from './HamburgerIcon.svelte';
 import HighlightIcon from './HighlightIcon.svelte';
 import HistoryIcon from './HistoryIcon.svelte';
 import HomeIcon from './HomeIcon.svelte';
 import { ImageIcon } from './image';
 import InfoIcon from './InfoIcon.svelte';
+import LanguageIcon from './LanguageIcon.svelte';
 import LaunchIcon from './LaunchIcon.svelte';
 import LockOpenIcon from './LockOpenIcon.svelte';
 import MoreVertIcon from './MoreVertIcon.svelte';
@@ -38,9 +40,11 @@ import RotateIcon from './RotateIcon.svelte';
 import SearchIcon from './SearchIcon.svelte';
 import SettingsIcon from './SettingsIcon.svelte';
 import ShareIcon from './ShareIcon.svelte';
+import ShuffleIcon from './ShuffleIcon.svelte';
 import SideBySideIcon from './SideBySideIcon.svelte';
 import SinglePaneIcon from './SinglePaneIcon.svelte';
 import SortIcon from './SortIcon.svelte';
+import SwapSidesIcon from './SwapSidesIcon.svelte';
 import TextAppearanceIcon from './TextAppearanceIcon.svelte';
 import TriangleLeftIcon from './TriangleLeftIcon.svelte';
 import TriangleRightIcon from './TriangleRightIcon.svelte';
@@ -71,6 +75,10 @@ export {
     DownloadDoneIcon,
     DropdownIcon,
     EditIcon,
+    FlashcardsIcon,
+    LanguageIcon,
+    ShuffleIcon,
+    SwapSidesIcon,
     HamburgerIcon,
     HighlightIcon,
     HistoryIcon,
