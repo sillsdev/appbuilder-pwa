@@ -1,3 +1,4 @@
+import { getSongFavoritesByCollection } from '$lib/data/songFavorites';
 import type { PageLoad } from './$types';
 
 const songs: Record<string, string> = import.meta.glob('./*.txt', {
@@ -13,6 +14,7 @@ export const load: PageLoad = async ({ params, fetch }) => {
 
     let titleData = '';
     let numberData = '';
+    let favoriteData = '';
     try {
         const titleKey = `./${collection}-${id}-songs-by-title.txt`;
         const titleUrl = songs[titleKey];
@@ -36,6 +38,9 @@ export const load: PageLoad = async ({ params, fetch }) => {
         console.error('Error fetching song number text file:', error);
     }
 
+    favoriteData = (await getSongFavoritesByCollection({ collection })).toString();
+    console.log(favoriteData);
+
     return {
         songsByTitle: titleData
             .split(/\r?\n/)
@@ -46,6 +51,7 @@ export const load: PageLoad = async ({ params, fetch }) => {
             .split(/\r?\n/)
             .map((line) => line.split('\t'))
             .filter((parts) => parts.length === 2)
-            .map((parts) => ({ number: parts[0], title: parts[1] }))
+            .map((parts) => ({ number: parts[0], title: parts[1] })),
+        songsByFavorite: favoriteData
     };
 };

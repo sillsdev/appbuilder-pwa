@@ -28,7 +28,9 @@
     let actionBarColor = $derived($s?.['ui.bar.action']['background-color']);
     let tabUnderlineColor = $derived($s?.['ui.song.tabs']['color']);
     let borderColor = $derived($s?.['ui.song.border']['background-color']);
-    const songArray = $derived(curTab === 0 ? data.songsByNumber : data.songsByTitle);
+    const songArray = $derived(
+        curTab === 0 ? data.songsByNumber : curTab === 1 ? data.songsByTitle : data.songsByFavorite
+    );
 
     async function completeNavigation(songNumber: string) {
         nextRef.reset();
@@ -40,7 +42,7 @@
             verse: $nextRef.verse
         });
     }
-    console.log(tabs);
+    console.log(songArray);
 </script>
 
 <div class="grid grid-rows-[auto_1fr] h-screen overflow-y-auto" style:font-size="{$bodyFontSize}px">

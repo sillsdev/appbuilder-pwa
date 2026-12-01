@@ -52,15 +52,26 @@ export async function removeSongFavorite(date: number) {
     notifyUpdated();
 }
 
-export async function getSongFavoritesBySong(item: {
+export async function getSongFavoritesByBook(item: {
     collection: string;
     book: string;
-    song: string;
 }): Promise<SongFavoriteItem[]> {
     const favorites = await openSongFavorites();
     const tx = favorites.transaction('songFavorites', 'readonly');
     const index = tx.store.index('collection, book, song');
-    const result = await index.getAll([item.collection, item.book, item.song]);
+    const result = await index.getAll([item.collection, item.book]);
+    await tx.done;
+    return result;
+}
+
+export async function getSongFavoritesByCollection(item: {
+    collection: string;
+}): Promise<SongFavoriteItem[]> {
+    const favorites = await openSongFavorites();
+    const tx = favorites.transaction('songFavorites', 'readonly');
+    const index = tx.store.index('collection, book, song');
+    const result = await index.getAll([item.collection]);
+    await tx.done;
     return result;
 }
 
