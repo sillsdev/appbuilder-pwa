@@ -241,6 +241,7 @@ export interface GlossWritingSystem {
     code: string;
     type: string;
     features?: Record<string, unknown>;
+    enabled?: boolean;
 }
 
 function isSummaryGloss(ws: GlossWritingSystem) {
@@ -249,10 +250,14 @@ function isSummaryGloss(ws: GlossWritingSystem) {
 
 /**
  * Writing systems whose glosses can be shown on the flashcards: the non-vernacular gloss languages
- * and any language chosen for the summary gloss, in the order of the lexicon
+ * and any language chosen for the summary gloss, in the order of the lexicon.
+ * Disabled and audio writing systems are skipped, as in the entry view.
  */
 export function getGlossWritingSystems<T extends GlossWritingSystem>(writingSystems: T[]): T[] {
     return writingSystems.filter((ws) => {
+        if (ws.enabled === false || ws.code.includes('-audio')) {
+            return false;
+        }
         const types = ws.type.split('|');
         return (types.includes('gloss') && !types.includes('main')) || isSummaryGloss(ws);
     });

@@ -94,11 +94,16 @@ describe('gloss helpers', () => {
         { code: 'nko', type: 'main|gloss' },
         { code: 'en', type: 'gloss' },
         { code: 'fr', type: 'gloss', features: { 'summary-gloss': true } },
-        { code: 'de', type: 'gloss' }
+        { code: 'de', type: 'gloss' },
+        { code: 'es', type: 'gloss', enabled: false },
+        { code: 'nko-Zxxx-x-audio', type: 'gloss' }
     ];
 
-    test('available languages are non-vernacular gloss languages used by entries', () => {
-        const entries = [entry(0, '', { nko: 'x', fr: 'a' }), entry(1, '', { en: 'b' })];
+    test('available languages are enabled, non-audio, non-vernacular gloss languages used by entries', () => {
+        const entries = [
+            entry(0, '', { nko: 'x', fr: 'a', es: 'c' }),
+            entry(1, '', { en: 'b', 'nko-Zxxx-x-audio': 'b.mp3' })
+        ];
         expect(getAvailableWritingSystems(writingSystems, entries).map((ws) => ws.code)).toEqual([
             'en',
             'fr'
