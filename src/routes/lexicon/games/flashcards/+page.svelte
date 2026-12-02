@@ -573,7 +573,9 @@ Port of FlashcardFragment in the native Dictionary App Builder app.
         </div>
     </div>
 
-    <div id="flashcard-hint" class="hint" class:invisible={!card}>{$t['Flashcards_Tap_To_Turn']}</div>
+    <div id="flashcard-hint" class="hint" class:invisible={!card}>
+        {$t['Flashcards_Tap_To_Turn']}
+    </div>
 
     <div class="buttons">
         <button class="action" disabled={!card} onclick={previous}>
@@ -699,12 +701,19 @@ Port of FlashcardFragment in the native Dictionary App Builder app.
         min-height: 0;
         display: flex;
         flex-direction: column;
-        justify-content: center;
         gap: 0.75rem;
         /* touch-action is only checked up to the nearest scroll container, so this must be
            repeated here, or the browser takes horizontal swipes that start on the text */
         touch-action: pan-y;
         overflow-y: auto;
+    }
+    /* Auto margins center short content but never push long content above the scroll origin,
+       as justify-content: center would, so the start of a long meaning can still be scrolled to */
+    .lines > .line:first-child {
+        margin-top: auto;
+    }
+    .lines > .line:last-child {
+        margin-bottom: auto;
     }
     .lines.has-pos {
         padding-bottom: 0.5rem;
