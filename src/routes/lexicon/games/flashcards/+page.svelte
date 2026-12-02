@@ -257,40 +257,47 @@ Port of FlashcardFragment in the native Dictionary App Builder app.
         }
 
         changingCard = true;
-        const width = Math.max(slot.offsetWidth, 1);
+        const element = slot;
+        const width = Math.max(element.offsetWidth, 1);
         const direction = exitToLeft ? -1 : 1;
         const startX = dragX;
         dragX = 0;
 
-        const slideOut = slot.animate(
-            [
-                { transform: dragTransform(startX, width), opacity: 1 },
-                {
-                    transform: `translateX(${direction * width * 1.2}px) rotate(${direction * MAX_DRAG_ROTATION}deg)`,
-                    opacity: 0
-                }
-            ],
-            { duration: duration(SLIDE_OUT_DURATION_MS), easing: 'ease-in', fill: 'forwards' }
-        );
-        await slideOut.finished;
+        // The deck has already moved, so the new card is shown even if an animation is cancelled,
+        // and the user can always change cards again afterwards
+        try {
+            const slideOut = element.animate(
+                [
+                    { transform: dragTransform(startX, width), opacity: 1 },
+                    {
+                        transform: `translateX(${direction * width * 1.2}px) rotate(${direction * MAX_DRAG_ROTATION}deg)`,
+                        opacity: 0
+                    }
+                ],
+                { duration: duration(SLIDE_OUT_DURATION_MS), easing: 'ease-in', fill: 'forwards' }
+            );
+            // Rejects if the animation is cancelled
+            await slideOut.finished.catch(() => {});
 
-        await resetCardFaces();
-        card = readCard();
-        await tick();
+            await resetCardFaces();
+            card = readCard();
+            await tick();
 
-        const slideIn = slot.animate(
-            [
-                {
-                    transform: `translateX(${-direction * width}px) rotate(${-direction * MAX_DRAG_ROTATION}deg)`,
-                    opacity: 0
-                },
-                { transform: 'none', opacity: 1 }
-            ],
-            { duration: duration(SLIDE_IN_DURATION_MS), easing: 'ease-out' }
-        );
-        slideOut.cancel();
-        await slideIn.finished.catch(() => {});
-        changingCard = false;
+            const slideIn = element.animate(
+                [
+                    {
+                        transform: `translateX(${-direction * width}px) rotate(${-direction * MAX_DRAG_ROTATION}deg)`,
+                        opacity: 0
+                    },
+                    { transform: 'none', opacity: 1 }
+                ],
+                { duration: duration(SLIDE_IN_DURATION_MS), easing: 'ease-out' }
+            );
+            slideOut.cancel();
+            await slideIn.finished.catch(() => {});
+        } finally {
+            changingCard = false;
+        }
     }
 
     /** Returns a dragged card to its resting place when the swipe was too short */
