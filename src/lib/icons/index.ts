@@ -24,6 +24,7 @@ import DownloadDoneIcon from './DownloadDoneIcon.svelte';
 import DownloadIcon from './DownloadIcon.svelte';
 import DropdownIcon from './DropdownIcon.svelte';
 import EditIcon from './EditIcon.svelte';
+import { FavoriteIcon } from './favorite';
 import HamburgerIcon from './HamburgerIcon.svelte';
 import HighlightIcon from './HighlightIcon.svelte';
 import HistoryIcon from './HistoryIcon.svelte';
@@ -71,6 +72,7 @@ export {
     DownloadDoneIcon,
     DropdownIcon,
     EditIcon,
+    FavoriteIcon,
     HamburgerIcon,
     HighlightIcon,
     HistoryIcon,

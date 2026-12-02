@@ -75,6 +75,20 @@ export async function getSongFavoritesByCollection(item: {
     return result;
 }
 
+export async function isSongFavorite(item: {
+    collection: string;
+    book: string;
+    song: string;
+}): Promise<boolean> {
+    const favorites = await openSongFavorites();
+    const tx = favorites.transaction('songFavorites', 'readonly');
+    const index = tx.store.index('collection, book, song');
+    const result = await index.get([item.collection, item.book, item.song]);
+    await tx.done;
+
+    return result === undefined ? false : result.song === undefined;
+}
+
 function test() {
     //addSongFavorites( )
 }
