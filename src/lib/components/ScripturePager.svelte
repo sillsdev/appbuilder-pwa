@@ -34,7 +34,7 @@ concern of the caller, not the pager).
         /** Bindable, read-only: the panel element currently in the center (visible) position */
         activePanel?: HTMLElement;
         setSideSettings: (viewSettings: P, side: 'next' | 'prev') => P;
-        setMainSettings: (viewSettings: P) => P;
+        setMainSettings?: (viewSettings: P) => P;
         highlights: Promise<HighlightItem[]>;
         bookmarks: Promise<BookmarkItem[]>;
         notes: Promise<NoteItem[]>;
@@ -54,7 +54,7 @@ concern of the caller, not the pager).
         panel,
         activePanel = $bindable(),
         setSideSettings,
-        setMainSettings,
+        setMainSettings = (newSettings) => newSettings,
         highlights,
         bookmarks,
         notes,
@@ -89,22 +89,16 @@ concern of the caller, not the pager).
         activePanel = panelElements[panels_X.indexOf(0)];
     });
 
-    // Initial settings for left panel
-    const settings0 = $derived(setSideSettings(viewSettings, 'prev'));
+    // Settings for the [left, center, right] panels, built from the current viewSettings.
+    function initSettingsCache(): P[] {
+        return [
+            { ...setSideSettings(viewSettings, 'prev'), isActivePanel: false },
+            { ...setMainSettings(viewSettings), isActivePanel: true },
+            { ...setSideSettings(viewSettings, 'next'), isActivePanel: false }
+        ];
+    }
 
-    const settings1 = $derived({
-        // Initial settings for center panel
-        ...setMainSettings(viewSettings),
-        isActivePanel: true
-    });
-
-    // Initial settings for right panel
-    const settings2 = $derived(setSideSettings(viewSettings, 'next'));
-
-    let settingsCache: P[] = $state(
-        // svelte-ignore state_referenced_locally
-        [settings0, settings1, settings2]
-    );
+    let settingsCache: P[] = $state(initSettingsCache());
 
     let previousSettings = {
         // svelte-ignore state_referenced_locally
@@ -123,23 +117,7 @@ concern of the caller, not the pager).
     // (e.g. after an explicit book/chapter pick, which isn't a prev/next swipe and so
     // can't be handled by adjustSettingsCache's rotation logic).
     export async function setupSettingsCache() {
-        settingsCache[0] = {
-            // Initial settings for left panel
-            ...setSideSettings(viewSettings, 'prev'),
-            isActivePanel: false
-        };
-
-        settingsCache[1] = {
-            // Initial settings for center panel
-            ...setMainSettings(viewSettings),
-            isActivePanel: true
-        };
-
-        settingsCache[2] = {
-            // Initial settings for right panel
-            ...setSideSettings(viewSettings, 'next'),
-            isActivePanel: false
-        };
+        settingsCache = initSettingsCache();
 
         if (Math.sign(panels_X[0]) > -1) {
             panels_X[0] = -draggableWidth;

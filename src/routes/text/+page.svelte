@@ -59,7 +59,7 @@
         userSettings,
         userSettingsOrDefault
     } from '$lib/data/stores';
-    import type { Reference } from '$lib/data/stores/reference';
+    import type { Reference, ReferenceStore } from '$lib/data/stores/reference';
     import {
         AudioIcon,
         BibleIcon,
@@ -155,7 +155,10 @@
 
     const viewSettings: (
         | ({ type: 'html' } & HtmlBookViewProps)
-        | ({ type: 'rich' } & ScriptureViewProskommaProps)
+        | ({
+              type: 'rich';
+              references: Pick<ReferenceStore, 'next' | 'prev'>;
+          } & ScriptureViewProskommaProps)
         | { type: 'none' }
     ) &
         PanelProps = $derived(
@@ -194,6 +197,33 @@
                 }
               : { type: 'none' }
     );
+
+    type ViewSettings = typeof viewSettings;
+
+    /**
+     * Return true if key properties (i.e. those that could be changed by TextAppearanceSelector.svelte) have changed and therefore a full re-render is needed
+     *
+     * @param prev cached view settings
+     * @param curr current view settings
+     */
+    function triggerPagerReset(prev: ViewSettings, curr: ViewSettings) {
+        if (prev.type !== curr.type) {
+            return true;
+        }
+        let ret = false;
+        if (prev.type !== 'none' && curr.type !== 'none') {
+            // properties rich and html have in common
+            ret = prev.bodyFontSize !== curr.bodyFontSize;
+            ret ||= prev.bodyLineHeight !== curr.bodyLineHeight;
+            // properties unique to rich
+            if (prev.type === 'rich' && curr.type === 'rich') {
+                ret ||= prev.font !== curr.font;
+                ret ||= prev.themeColors !== curr.themeColors;
+            }
+            // there are no key properties unique to html
+        }
+        return ret;
+    }
 
     const stackSettings = $derived({
         bodyFontSize: $bodyFontSize,
@@ -490,9 +520,6 @@
                 bind:this={pager}
                 bind:activePanel
                 {viewSettings}
-                setMainSettings={(viewSettings) => ({
-                    ...viewSettings
-                })}
                 setSideSettings={(viewSettings, side) => ({
                     ...viewSettings,
                     ...(viewSettings.type === 'rich'
@@ -531,19 +558,10 @@
                         }
                     }
                 }}
-                triggerReset={(prev, curr) =>
-                    prev.type !== curr.type ||
-                    (prev.type !== 'none' &&
-                        curr.type !== 'none' &&
-                        (prev.bodyFontSize !== curr.bodyFontSize ||
-                            prev.bodyLineHeight !== curr.bodyLineHeight ||
-                            (prev.type === 'rich' &&
-                                curr.type === 'rich' &&
-                                (prev.font !== curr.font ||
-                                    prev.themeColors !== curr.themeColors))))}
+                triggerReset={triggerPagerReset}
             >
                 {#snippet panel(settings)}
-                    {@const book =
+                    {@const panelBook =
                         settings.type === 'none'
                             ? null
                             : scriptureConfig.bookCollections
@@ -568,11 +586,11 @@
                                       settings.references.book
                                   ))
                         )}
-                    {#if book?.type === 'story' && settings.type === 'rich'}
+                    {#if panelBook?.type === 'story' && settings.type === 'rich'}
                         {@const illustrationFile =
                             illustrationURLs[
                                 `./${
-                                    book?.pageIllustrations?.find(
+                                    panelBook?.pageIllustrations?.find(
                                         (x) => x.num === Number(settings.references.chapter)
                                     )?.filename
                                 }`
@@ -590,12 +608,9 @@
                         style="--borderImageSource: url({borders['./border.png']});"
                         class:borderimg={showBorder}
                     >
-                        {#if book?.format === 'html'}
+                        {#if panelBook?.format === 'html'}
                             <HtmlBookView {...settings as HtmlBookViewProps} />
-                        {:else if book?.testament !== 'quiz'}
-                            <!-- <ScriptureViewSofria -->
-                            <!-- {...settings as ScriptureViewSofriaProps} -->
-                            <!-- /> -->
+                        {:else if settings.type === 'rich' && panelBook?.testament !== 'quiz'}
                             <ScriptureViewProskomma {...settings as ScriptureViewProskommaProps} />
                         {/if}
                     </div>

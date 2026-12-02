@@ -135,11 +135,7 @@
                                                         ?.find((c) => c.id === item.start.docSet)
                                                         ?.books.find(
                                                             (b) => b.id === item.start.book
-                                                        )?.sourceFormat || 'none',
-                                                // these aren't actually used in ScriptureViewProskomma
-                                                // these are just here to make the type system happy for the ScripturePager component...
-                                                prev: item.props.references.prev,
-                                                next: item.props.references.next
+                                                        )?.sourceFormat || 'none'
                                             }}
                                             verseRange={{
                                                 start: Number(item.start.verse),
