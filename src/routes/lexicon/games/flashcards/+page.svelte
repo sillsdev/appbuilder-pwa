@@ -89,7 +89,8 @@ Port of FlashcardFragment in the native Dictionary App Builder app.
     function getGloss(entry: FlashcardEntry): string {
         const summary = getSummaryGloss(entry);
         if (!usesLanguageGlosses) {
-            return summary;
+            // A summary with only the part of speech has no meaning to show, so the card is skipped
+            return removePartOfSpeech(summary) ? summary : '';
         }
         const gloss = getGlossLines(entry)
             .map((line) => line.text)
