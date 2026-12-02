@@ -67,13 +67,20 @@ export class FlashcardDeck {
     }
 
     /**
-     * Restores a previously saved shuffle and position, if the deck still has the same number of entries
+     * Restores a previously saved shuffle and position, if the deck still has the same number of entries.
+     * If the card at that position no longer has a gloss, e.g. because the languages shown have changed,
+     * moves to the next card that has one. Returns false if there is no card to show.
      */
-    restore(seed: number, entryCount: number, position: number) {
-        if (entryCount === this.entries.length && position >= 0 && position < this.entries.length) {
-            this.shuffleWithSeed(seed);
-            this.position = position;
+    restore(seed: number, entryCount: number, position: number): boolean {
+        if (entryCount !== this.entries.length || position < 0 || position >= this.entries.length) {
+            return false;
         }
+        this.shuffleWithSeed(seed);
+        this.position = position;
+        if (isBlank(this.getGlossAt(position)) && !this.moveNext()) {
+            this.position = -1;
+        }
+        return this.hasCurrentCard();
     }
 
     /**

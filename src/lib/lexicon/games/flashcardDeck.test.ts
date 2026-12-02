@@ -57,6 +57,40 @@ describe('FlashcardDeck', () => {
         expect(d.hasCurrentCard()).toBe(false);
     });
 
+    test('restore moves on when the saved card no longer has a gloss', () => {
+        let lang = 'en';
+        const entries = [
+            entry(0, '', { en: 'one' }),
+            entry(1, '', { en: 'two', fr: 'deux' }),
+            entry(2, '', { en: 'three' })
+        ];
+        const glossProvider = (e: FlashcardEntry) => e.glosses?.[lang] ?? '';
+        const saved = new FlashcardDeck(entries, glossProvider);
+        saved.shuffle(42);
+        while (saved.getCurrentEntry()?.id === 1) {
+            saved.moveNext();
+        }
+        const savedId = saved.getCurrentEntry()?.id;
+        expect(savedId).not.toBe(1);
+
+        // Same languages: the saved card comes back
+        const same = new FlashcardDeck(entries, glossProvider);
+        expect(same.restore(saved.seed, saved.entryCount, saved.position)).toBe(true);
+        expect(same.getCurrentEntry()?.id).toBe(savedId);
+
+        // Only French now: the saved card has no gloss, so the deck moves to the one that has
+        lang = 'fr';
+        const moved = new FlashcardDeck(entries, glossProvider);
+        expect(moved.restore(saved.seed, saved.entryCount, saved.position)).toBe(true);
+        expect(moved.getCurrentEntry()?.id).toBe(1);
+
+        // No glosses at all: no card
+        lang = 'de';
+        const none = new FlashcardDeck(entries, glossProvider);
+        expect(none.restore(saved.seed, saved.entryCount, saved.position)).toBe(false);
+        expect(none.hasCurrentCard()).toBe(false);
+    });
+
     test('refreshGlosses moves on when the current card loses its gloss', () => {
         let lang = 'en';
         const entries = [

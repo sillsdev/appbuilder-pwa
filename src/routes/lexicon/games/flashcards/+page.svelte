@@ -155,10 +155,13 @@ Port of FlashcardFragment in the native Dictionary App Builder app.
 
     function readCard(): Card | null {
         const entry = deck.getCurrentEntry();
+        // Forget the saved card when there is none, so an old position is not restored later
+        savedState = entry
+            ? { seed: deck.seed, count: deck.entryCount, position: deck.position }
+            : null;
         if (!entry) {
             return null;
         }
-        savedState = { seed: deck.seed, count: deck.entryCount, position: deck.position };
         return {
             id: entry.id,
             front: getFace(entry, $glossFirst),
