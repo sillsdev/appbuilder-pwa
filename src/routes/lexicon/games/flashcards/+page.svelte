@@ -100,14 +100,21 @@ Port of FlashcardFragment in the native Dictionary App Builder app.
     }
 
     function getSummaryGloss(entry: FlashcardEntry) {
-        return includePartOfSpeech ? entry.summary : removePartOfSpeech(entry.summary);
+        const summary = plainText(entry.summary);
+        return includePartOfSpeech ? summary : removePartOfSpeech(summary);
     }
 
-    /** A line for the gloss in each chosen language that the entry has, in the order of the lexicon */
+    /**
+     * A line for the gloss in each chosen language that the entry has, in the order of the lexicon.
+     * Glosses are plain text, so a gloss that is only formatting counts as no gloss and its card is skipped.
+     */
     function getGlossLines(entry: FlashcardEntry): CardLine[] {
         return glossLanguages
-            .filter((ws) => selectedCodes.includes(ws.code) && entry.glosses?.[ws.code]?.trim())
-            .map((ws) => ({ text: entry.glosses![ws.code], kind: 'gloss', ws }));
+            .filter((ws) => selectedCodes.includes(ws.code))
+            .map(
+                (ws): CardLine => ({ text: plainText(entry.glosses?.[ws.code]), kind: 'gloss', ws })
+            )
+            .filter((line) => line.text.trim());
     }
 
     /** Lines for one side of a card: the word, or the glosses without the part of speech */
@@ -414,11 +421,11 @@ Port of FlashcardFragment in the native Dictionary App Builder app.
     }
 
     /** Glosses can include HTML formatting, which is removed as for screen readers in the native app */
-    function plainText(text: string) {
-        if (!/[<&]/.test(text) || typeof DOMParser === 'undefined') {
-            return text;
+    function plainText(text: string | null | undefined): string {
+        if (!text || !/[<&]/.test(text) || typeof DOMParser === 'undefined') {
+            return text ?? '';
         }
-        return new DOMParser().parseFromString(text, 'text/html').body.textContent?.trim() ?? text;
+        return new DOMParser().parseFromString(text, 'text/html').body.textContent?.trim() ?? '';
     }
 
     function fontFamily(line: CardLine) {
@@ -487,7 +494,7 @@ Port of FlashcardFragment in the native Dictionary App Builder app.
                         style:font-size={line.kind === 'gloss' ? glossSize : undefined}
                         style:color={lineColor(line)}
                     >
-                        {line.kind === 'gloss' ? plainText(line.text) : line.text}
+                        {line.text}
                     </div>
                 {/each}
             {:else if message}
