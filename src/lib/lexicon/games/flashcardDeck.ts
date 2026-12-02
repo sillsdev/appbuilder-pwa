@@ -62,10 +62,6 @@ export class FlashcardDeck {
         return this.entries.length;
     }
 
-    getOrder() {
-        return [...this.order];
-    }
-
     /**
      * Restores a previously saved shuffle and position, if the deck still has the same number of entries.
      * If the card at that position no longer has a gloss, e.g. because the languages shown have changed,
@@ -114,19 +110,6 @@ export class FlashcardDeck {
     /** Moves to the previous card with a gloss, wrapping round. Returns false if no card has a gloss. */
     movePrevious(): boolean {
         return this.move(-1);
-    }
-
-    peekNext(): FlashcardEntry | null {
-        return this.peek(1);
-    }
-
-    peekPrevious(): FlashcardEntry | null {
-        return this.peek(-1);
-    }
-
-    private peek(step: number): FlashcardEntry | null {
-        const position = this.findPosition(step);
-        return position >= 0 ? this.getEntryAt(position) : null;
     }
 
     private move(step: number): boolean {

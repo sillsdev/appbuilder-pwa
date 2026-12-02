@@ -131,10 +131,8 @@ Port of FlashcardFragment in the native Dictionary App Builder app.
     }
 
     const deck = new FlashcardDeck(entries, getGloss);
-    if (savedState) {
-        deck.restore(savedState.seed, savedState.count, savedState.position);
-    }
-    if (!deck.hasCurrentCard()) {
+    // Show the same card as last time, or else start with a new shuffle
+    if (!savedState || !deck.restore(savedState.seed, savedState.count, savedState.position)) {
         deck.shuffle(randomSeed());
     }
 

@@ -15,6 +15,16 @@ function entry(id: number, summary: string, glosses: Record<string, string> | nu
 
 const bySummary = (e: FlashcardEntry) => e.summary;
 
+/** The ids of the cards in the order they are shown, starting from the current card */
+function cardIds(deck: FlashcardDeck): number[] {
+    const ids: number[] = [];
+    for (let i = 0; i < deck.entryCount; i++) {
+        ids.push(deck.getCurrentEntry()!.id);
+        deck.moveNext();
+    }
+    return ids;
+}
+
 describe('FlashcardDeck', () => {
     test('skips entries without a gloss and wraps round', () => {
         const deck = new FlashcardDeck([entry(0, 'a'), entry(1, ''), entry(2, 'c')], bySummary);
@@ -26,8 +36,8 @@ describe('FlashcardDeck', () => {
         expect(deck.getCurrentEntry()?.id).toBe(0);
         deck.movePrevious();
         expect(deck.getCurrentEntry()?.id).toBe(2);
-        expect(deck.peekNext()?.id).toBe(0);
-        expect(deck.peekPrevious()?.id).toBe(0);
+        deck.movePrevious();
+        expect(deck.getCurrentEntry()?.id).toBe(0);
     });
 
     test('has no card when no entry has a gloss', () => {
@@ -41,10 +51,12 @@ describe('FlashcardDeck', () => {
         const entries = Array.from({ length: 50 }, (_, i) => entry(i, `g${i}`));
         const a = new FlashcardDeck(entries, bySummary);
         const b = new FlashcardDeck(entries, bySummary);
-        a.shuffle(12345);
+        expect(a.shuffle(12345)).toBe(true);
         b.shuffle(12345);
-        expect(a.getOrder()).toEqual(b.getOrder());
-        expect([...a.getOrder()].sort((x, y) => x - y)).toEqual(entries.map((e) => e.id));
+        const order = cardIds(a);
+        expect(cardIds(b)).toEqual(order);
+        expect([...order].sort((x, y) => x - y)).toEqual(entries.map((e) => e.id));
+        expect(order).not.toEqual(entries.map((e) => e.id));
 
         a.moveNext();
         a.moveNext();
