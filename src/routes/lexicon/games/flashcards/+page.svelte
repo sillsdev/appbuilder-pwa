@@ -27,7 +27,10 @@ Port of FlashcardFragment in the native Dictionary App Builder app.
         themeColors,
         themeIsDark
     } from '$lib/data/stores';
-    import { persistedLocal } from '$lib/data/stores/storage';
+    import {
+        flashcardsGlossFirst,
+        flashcardsGlossLanguages
+    } from '$lib/data/stores/lexicon.svelte';
     import { ChevronIcon, LanguageIcon, ShuffleIcon, SwapSidesIcon } from '$lib/icons';
     import {
         FlashcardDeck,
@@ -63,9 +66,6 @@ Port of FlashcardFragment in the native Dictionary App Builder app.
     const GLOSS_COLORS_LIGHT = ['#00796B', '#8E24AA', '#D84315', '#1565C0'];
     const GLOSS_COLORS_DARK = ['#4DB6AC', '#CE93D8', '#FFAB91', '#90CAF9'];
 
-    const glossFirst = persistedLocal('flashcards-gloss-first', false);
-    const savedLanguages = persistedLocal<string[]>('flashcards-gloss-languages', []);
-
     const includePartOfSpeech = !!config.mainFeatures['summary-gloss-part-of-speech'];
     const wordWs = writingSystems.find((ws) => ws.type.split('|').includes('main'));
     const partOfSpeechWs = getFirstSummaryGlossWritingSystem(writingSystems) ?? wordWs;
@@ -73,7 +73,9 @@ Port of FlashcardFragment in the native Dictionary App Builder app.
     const usesLanguageGlosses = glossLanguages.length > 0;
     const wordIsRtl = isRtl(wordWs);
 
-    let selectedCodes = $state(getSelectedCodes(writingSystems, glossLanguages, $savedLanguages));
+    let selectedCodes = $state(
+        getSelectedCodes(writingSystems, glossLanguages, $flashcardsGlossLanguages)
+    );
 
     type Kind = 'word' | 'gloss' | 'pos';
     interface CardLine {
@@ -164,8 +166,8 @@ Port of FlashcardFragment in the native Dictionary App Builder app.
         }
         return {
             id: entry.id,
-            front: getFace(entry, $glossFirst),
-            back: getFace(entry, !$glossFirst)
+            front: getFace(entry, $flashcardsGlossFirst),
+            back: getFace(entry, !$flashcardsGlossFirst)
         };
     }
 
@@ -227,14 +229,14 @@ Port of FlashcardFragment in the native Dictionary App Builder app.
 
     function swapSides() {
         if (!changingCard) {
-            glossFirst.set(!$glossFirst);
+            flashcardsGlossFirst.set(!$flashcardsGlossFirst);
             redisplayWithFade();
         }
     }
 
     function chooseLanguages(codes: string[]) {
         selectedCodes = getSelectedCodes(writingSystems, glossLanguages, codes);
-        savedLanguages.set(selectedCodes);
+        flashcardsGlossLanguages.set(selectedCodes);
         // Cards without a gloss in the chosen languages are skipped
         deck.refreshGlosses();
         redisplayWithFade();
