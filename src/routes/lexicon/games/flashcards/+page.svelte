@@ -549,7 +549,7 @@ Port of FlashcardFragment in the native Dictionary App Builder app.
         role="button"
         tabindex={card ? 0 : -1}
         aria-disabled={!card}
-        aria-label={$t['Flashcards_Tap_To_Turn']}
+        aria-describedby={card ? 'flashcard-hint' : undefined}
         onpointerdown={onPointerDown}
         onpointermove={onPointerMove}
         onpointerup={onPointerUp}
@@ -573,7 +573,7 @@ Port of FlashcardFragment in the native Dictionary App Builder app.
         </div>
     </div>
 
-    <div class="hint" class:invisible={!card}>{$t['Flashcards_Tap_To_Turn']}</div>
+    <div id="flashcard-hint" class="hint" class:invisible={!card}>{$t['Flashcards_Tap_To_Turn']}</div>
 
     <div class="buttons">
         <button class="action" disabled={!card} onclick={previous}>
