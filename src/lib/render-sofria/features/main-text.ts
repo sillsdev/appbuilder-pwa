@@ -1,4 +1,10 @@
-import { addToScratchPad, FeatureSpec, noaction, renderIfRegularOrIfHackedIntro } from '../common';
+import {
+    addToScratchPad,
+    FeatureSpec,
+    noaction,
+    NONE,
+    renderIfRegularOrIfHackedIntro
+} from '../common';
 import { extractClassName, getBlock, getElement, getSequence, matchSequence } from './common';
 import {
     addPhrases,
@@ -61,6 +67,10 @@ export const text = new FeatureSpec<
             }
 
             workspace.scopeManager.push('paragraph:main', paragraphDiv);
+
+            if (paraClass === 'd') {
+                workspace.currentTextPosition.markPhrase = false;
+            }
         }
     },
     endParagraph: {
@@ -71,7 +81,7 @@ export const text = new FeatureSpec<
         }),
         guard: ({ context, workspace }) =>
             matchSequence(context, 'main') && renderIfRegularOrIfHackedIntro(workspace),
-        action({ workspace }) {
+        action({ context, workspace }) {
             function getOrphans(paragraphDiv: HTMLElement) {
                 const orphans = Array.from(
                     paragraphDiv.querySelectorAll(
@@ -117,7 +127,7 @@ export const text = new FeatureSpec<
                         const el = workspace.scopeManager.at(0).root.querySelector('[data-verse]');
                         const verse = el?.getAttribute('data-verse');
                         const verseDiv =
-                            verse && verse !== 'none'
+                            verse && verse !== NONE
                                 ? workspace.scopeManager
                                       .at(1)
                                       .root.querySelector(`[data-verse="${verse}"]`)
@@ -198,6 +208,10 @@ export const text = new FeatureSpec<
                         }
                     }
                     break;
+            }
+
+            if (extractClassName(getBlock(context)) === 'd') {
+                workspace.currentTextPosition.markPhrase = true;
             }
         }
     },

@@ -17,7 +17,7 @@ import {
 } from '../../../../convert/convertBooks';
 import { parseCustomTags } from '../../../../convert/convertConfig';
 import { catalog } from '../../../../test_data/data/catalog';
-import { compileRenderActions, type RenderWorkspace } from '../common';
+import { compileRenderActions, NONE, type RenderWorkspace } from '../common';
 import { renderFeatures } from '../index';
 import ScopeManager from '../ScopeManager';
 import { getSeparatorRegex } from '../util';
@@ -148,7 +148,7 @@ export function renderUsfm(usfm: string, options: RenderOptions = {}): HTMLDivEl
             document: document,
             root,
             scopeManager: new ScopeManager(),
-            currentTextPosition: { verse: 'none', render: !options.verseRange },
+            currentTextPosition: { verse: NONE, render: !options.verseRange, markPhrase: true },
             logSettings: {} as RenderWorkspace['logSettings'],
             scratch: {},
             textConfig: {

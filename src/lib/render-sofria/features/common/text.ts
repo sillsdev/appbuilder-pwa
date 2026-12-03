@@ -43,7 +43,7 @@ export function getPhraseDiv(
                 workspace.scopeManager.has('inlineGraft') ||
                 workspace.scopeManager.has('blockGraft')
             ) &&
-            workspace.currentTextPosition.verse !== 'none'
+            workspace.currentTextPosition.markPhrase
         ) {
             phraseDiv.id = workspace.currentTextPosition.verse + phraseIndex;
             phraseDiv.setAttribute('data-verse', workspace.currentTextPosition.verse);

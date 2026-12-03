@@ -2,6 +2,7 @@ import { deselectAllElements } from '$lib/scripts/verseSelectUtil';
 import {
     addToScratchPad,
     FeatureSpec,
+    NONE,
     renderIfRegularOrIfHackedIntro,
     type RenderWorkspace
 } from '../common';
@@ -15,7 +16,7 @@ export const defaults = new FeatureSpec<SharedTextScratch>('Default', {
         action({ workspace }) {
             const baseDiv = workspace.document.createElement('div');
             baseDiv.setAttribute('data-verse', 'start');
-            baseDiv.setAttribute('data-phrase', 'none');
+            baseDiv.setAttribute('data-phrase', NONE);
             deselectAllElements(workspace.root);
             workspace.root.appendChild(baseDiv);
             workspace.scopeManager.push('document', workspace.root);
@@ -71,7 +72,7 @@ export const defaults = new FeatureSpec<SharedTextScratch>('Default', {
                         }
                     }
                 }
-                workspace.currentTextPosition.verse = 'none';
+                workspace.currentTextPosition.verse = NONE;
             }
         }
     ],
