@@ -3,8 +3,8 @@
 import http from 'http';
 import path from 'path';
 import { ApolloServer } from '@apollo/server';
-import { expressMiddleware } from '@apollo/server/express4';
 import { ApolloServerPluginDrainHttpServer } from '@apollo/server/plugin/drainHttpServer';
+import { expressMiddleware } from '@as-integrations/express4';
 import { json } from 'body-parser';
 import cors from 'cors';
 import express from 'express';
