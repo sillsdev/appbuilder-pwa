@@ -44,7 +44,7 @@ let converter: ChildProcess;
 let vite: ChildProcess | undefined;
 
 function startConverter() {
-    converter = spawnShell('ts-node convert/index.ts --watch', {
+    converter = spawnShell('tsx watch convert/index.ts', {
         stdio: ['ignore', 'pipe', 'pipe']
     });
 

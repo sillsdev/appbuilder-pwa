@@ -506,7 +506,7 @@ extension" without reading TypeScript.
   fixture projects with dedicated coverage books, or (preferred, to keep coverage fixtures small
   and reviewable rather than binary zip diffs) add a new lightweight project purpose-built for
   rendering coverage, following the same `index.json`/`tests` wiring.
-- **Existing, worth-reusing convention #4**: standalone `ts-node`-run scripts wired to `npm run`
+- **Existing, worth-reusing convention #4**: standalone `tsx`-run scripts wired to `npm run`
   for versioned/regenerable tasks (`convert/checkVersion.ts`, `convert/bumpVersion.ts`,
   `convert/tagVersion.ts`) — direct model for the `update-usfm-test-coverage` script (§G).
 
@@ -625,7 +625,7 @@ Three clearly separated suites, per the brief's own §11 request:
 "the spec changed" a reviewable diff in its own commit rather than a side effect of an unrelated
 PR touching the network at test time).
 
-Two scripts, both following the existing `convert/checkVersion.ts`-style plain `ts-node` +
+Two scripts, both following the existing `convert/checkVersion.ts`-style plain `tsx` +
 `npm run` convention:
 
 **`npm run sync-usfm-grammar`** (`convert/syncUsfmGrammar.ts`):
