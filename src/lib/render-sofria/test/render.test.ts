@@ -3,11 +3,6 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { parseCustomTags } from '../../../../convert/convertConfig';
 import { renderUsfm, type RenderOptions } from './renderUsfm';
 
-/**
- * TODO:
- * - custom tags (handle in separate PR)
- */
-
 // $lib/data/audio spawns a Web Worker at import time; render-sofria only needs these two functions
 vi.mock('$lib/data/audio', () => ({ hasAudioPlayed: () => false, seekToVerse: () => {} }));
 
@@ -1621,5 +1616,19 @@ describe('custom tags', () => {
         const root = renderUsfm(chapter('\\lw custom word \\lw*'), { styles });
 
         expect(root.querySelector('span.lw')?.textContent).toBe('custom word');
+    });
+});
+
+describe('phrase division', () => {
+    const text = chapter('\\v 1 a b, c d? e f.');
+    test.each([
+        ['with audio', 3, { hasAudio: true }],
+        ['without audio', 1, {}],
+        ['without separator characters', 1, { hasAudio: true, separatorChars: '' }],
+        ['with space as separator', 6, { hasAudio: true, separatorChars: ' ' }]
+    ])('text %s', (_name, num, options) => {
+        const root = renderUsfm(text, options);
+        const phrases = root.querySelectorAll('[data-verse="1"][data-phrase]');
+        expect(phrases.length).toBe(num);
     });
 });

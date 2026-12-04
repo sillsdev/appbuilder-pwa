@@ -6,17 +6,21 @@ function escapeSpecialChars(separators: string) {
 }
 
 export function getSeparatorRegex(inputChars: string) {
-    const separators = prepareAudioPhraseEndChars(inputChars);
-    let result = '(';
-    for (let i = 0; i < separators.length; i++) {
-        if (i > 0) {
-            result += '|';
+    if (inputChars) {
+        const separators = prepareAudioPhraseEndChars(inputChars);
+        let result = '(';
+        for (let i = 0; i < separators.length; i++) {
+            if (i > 0) {
+                result += '|';
+            }
+            result += escapeSpecialChars(separators[i]);
         }
-        result += escapeSpecialChars(separators[i]);
+        result += ')';
+        const regEx = new RegExp(result, 'g');
+        return regEx;
+    } else {
+        return null;
     }
-    result += ')';
-    const regEx = new RegExp(result, 'g');
-    return regEx;
 }
 
 const fnc = 'abcdefghijklmnopqrstuvwxyz';
@@ -36,7 +40,8 @@ export function subdividePhrases(workspace: RenderWorkspace, text: string) {
     if (
         !workspace.hackRenderIntro &&
         workspace.stores.references.hasAudio &&
-        workspace.viewSettings.isBibleBook
+        workspace.viewSettings.isBibleBook &&
+        workspace.textConfig.separatorRegex
     ) {
         return parsePhrase(text, workspace.textConfig.separatorRegex);
     } else {
@@ -45,5 +50,8 @@ export function subdividePhrases(workspace: RenderWorkspace, text: string) {
 }
 
 export function phraseTerminated(workspace: RenderWorkspace, phrase: string) {
-    return phrase.match(workspace.textConfig.separatorRegex) !== null;
+    return (
+        workspace.textConfig.separatorRegex &&
+        phrase.match(workspace.textConfig.separatorRegex) !== null
+    );
 }
