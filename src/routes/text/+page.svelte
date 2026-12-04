@@ -24,7 +24,12 @@
         seekToVerse,
         updateAudioPlayer
     } from '$lib/data/audio';
-    import { isSongFavorite, songFavoritesLastUpdated } from '$lib/data/songFavorites';
+    import {
+        addSongFavorites,
+        isSongFavorite,
+        removeSongFavorite,
+        songFavoritesLastUpdated
+    } from '$lib/data/songFavorites';
     import {
         actionBarColor,
         analytics,
@@ -160,10 +165,7 @@
     const showSearch = !!config.mainFeatures['search'];
     const showFavorite: boolean = (bookType == 'songs' ?? book?.type == 'songs') ? true : false;
     let isFavorite = $state(false);
-
-    console.log($refs);
-    console.log(book);
-    console.log(isFavorite);
+    let curSong = $state({ collection: '', book: '', song: '' });
     const showAudio = !!config.mainFeatures['audio-allow-turn-on-off'];
 
     const viewSettings = $derived(
@@ -257,7 +259,11 @@
     })();
 
     function saveFavorite() {
-        console.warn('Not Implemented Yet!');
+        if (isFavorite) {
+            removeSongFavorite(curSong);
+        } else {
+            addSongFavorites(curSong.collection, curSong.book, curSong.song);
+        }
     }
 
     function makeElementVisible(el?: Element | null) {
@@ -354,13 +360,14 @@
             isFavorite = false; // If it is not a song book
         } else {
             void $songFavoritesLastUpdated;
-            const curSong = {
+            const song = {
                 collection: $refs.collection,
                 book: book?.name ?? '',
                 song: $refs.chapter ?? ''
             };
+            curSong = song;
             let stale = false;
-            isSongFavorite(curSong).then((value) => {
+            isSongFavorite(song).then((value) => {
                 if (!stale) {
                     isFavorite = value;
                 }
