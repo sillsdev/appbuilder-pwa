@@ -57,6 +57,7 @@ export type RenderOptions = {
     footer?: string;
     sourceFormat?: BookSourceType;
     styles?: ScriptureConfig['styles'];
+    separatorChars?: string;
 };
 
 const DEFAULT_FEATURES = {
@@ -153,7 +154,7 @@ export function renderUsfm(usfm: string, options: RenderOptions = {}): HTMLDivEl
             scratch: {},
             textConfig: {
                 numeralSystem: numerals.systemFromString('Default'),
-                separatorRegex: getSeparatorRegex('.?!,;'),
+                separatorRegex: getSeparatorRegex(options.separatorChars ?? '.?!,;'),
                 verseRangeSeparator: '-'
             },
             config,

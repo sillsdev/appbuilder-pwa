@@ -231,7 +231,7 @@ export type RenderWorkspace<Scratch extends DefaultScratchpad = DefaultScratchpa
         logSettings: ScriptureLogConfig;
         scratch: RenderScratchpad<Scratch>;
         textConfig: {
-            separatorRegex: RegExp;
+            separatorRegex: RegExp | null;
             numeralSystem: NumeralSystem;
             verseRangeSeparator: string;
         };
