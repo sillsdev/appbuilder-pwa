@@ -2,7 +2,7 @@ import concurrently from 'concurrently';
 
 const { result } = concurrently(
     [
-        { command: 'tsx watch convert/index.ts', name: 'Converter' },
+        { command: 'tsx convert/index.ts --watch', name: 'Converter' },
         { command: 'vite dev --host', name: 'Svelte', raw: true }
     ],
     {

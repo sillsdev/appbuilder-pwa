@@ -20,7 +20,7 @@
         "eslint": "eslint .",
         "format": "prettier --write .",
         "convert": "tsx convert/index.ts",
-        "convert:watch": "tsx watch convert/index.ts",
+        "convert:watch": "tsx convert/index.ts --watch",
         "sandbox": "npm run sandbox:pre && tsx data-sandbox/index.ts",
         "sandbox:pre": "cd data-sandbox && npm ls || npm i",
         "clean": "tsx scripts/clean.ts",
