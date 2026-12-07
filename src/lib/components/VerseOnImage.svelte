@@ -93,11 +93,16 @@ The verse on image component.
     let textboxWidthPercent = $state(84);
     let textboxWidth = $state(0);
     function updateTextboxWidth(percent: number) {
+        // Keep the textbox centered on its current center while changing width,
+        // shifting it only as needed to stay within the image.
         const parentRect = parentDiv.getBoundingClientRect();
-        textboxWidth = Math.min(
-            (imageWidth * percent) / 100,
-            parentRect.width + parentRect.left - textX
+        const center = textX + textboxWidth / 2;
+        const newWidth = Math.min((imageWidth * percent) / 100, parentRect.width);
+        textX = Math.min(
+            Math.max(center - newWidth / 2, parentRect.left),
+            parentRect.right - newWidth
         );
+        textboxWidth = newWidth;
     }
     let textShadowMode = $state('glow');
     let textShadowValue = $state(15);
