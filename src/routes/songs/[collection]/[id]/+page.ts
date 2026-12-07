@@ -1,4 +1,5 @@
-import { getSongFavoritesByCollection } from '$lib/data/songFavorites';
+import { getSongFavoritesByBook } from '$lib/data/songFavorites';
+import { referenceStore } from '$lib/data/stores/reference';
 import type { PageLoad } from './$types';
 
 const songs: Record<string, string> = import.meta.glob('./*.txt', {
@@ -11,10 +12,12 @@ const songs: Record<string, string> = import.meta.glob('./*.txt', {
 export const load: PageLoad = async ({ params, fetch }) => {
     const id = params.id;
     const collection = params.collection;
+    const refs = referenceStore();
 
     let titleData = '';
     let numberData = '';
-    let favoriteData = '';
+    let favoriteData;
+
     try {
         const titleKey = `./${collection}-${id}-songs-by-title.txt`;
         const titleUrl = songs[titleKey];
@@ -26,6 +29,7 @@ export const load: PageLoad = async ({ params, fetch }) => {
     } catch (error) {
         console.error('Error fetching song title text file:', error);
     }
+
     try {
         const numberKey = `./${collection}-${id}-songs-by-number.txt`;
         const numberUrl = songs[numberKey];
@@ -38,8 +42,10 @@ export const load: PageLoad = async ({ params, fetch }) => {
         console.error('Error fetching song number text file:', error);
     }
 
-    favoriteData = (await getSongFavoritesByCollection({ collection })).toString();
-    console.log(favoriteData);
+    console.log(refs);
+    favoriteData = (await getSongFavoritesByBook({ collection: collection, book: id })).map(
+        (favorite) => ({ number: favorite.id, title: favorite.title })
+    );
 
     return {
         songsByTitle: titleData

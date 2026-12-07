@@ -30,6 +30,7 @@
         removeSongFavorite,
         songFavoritesLastUpdated
     } from '$lib/data/songFavorites';
+    import { getSongTitle } from '$lib/data/songTitles';
     import {
         actionBarColor,
         analytics,
@@ -163,9 +164,9 @@
     );
 
     const showSearch = !!config.mainFeatures['search'];
-    const showFavorite: boolean = (bookType == 'songs' ?? book?.type == 'songs') ? true : false;
+    let showFavorite = $state((bookType == 'songs' ?? book?.type == 'songs') ? true : false);
     let isFavorite = $state(false);
-    let curSong = $state({ collection: '', book: '', song: '' });
+    let curSong = $state({ collection: '', book: '', id: '', title: '' });
     const showAudio = !!config.mainFeatures['audio-allow-turn-on-off'];
 
     const viewSettings = $derived(
@@ -262,7 +263,12 @@
         if (isFavorite) {
             removeSongFavorite(curSong);
         } else {
-            addSongFavorites(curSong.collection, curSong.book, curSong.song);
+            addSongFavorites({
+                collection: curSong.collection,
+                book: curSong.book,
+                id: curSong.id,
+                title: curSong.title
+            });
         }
     }
 
@@ -358,16 +364,20 @@
     $effect(() => {
         if (bookType !== 'songs') {
             isFavorite = false; // If it is not a song book
+            showFavorite = false;
         } else {
             void $songFavoritesLastUpdated;
-            const song = {
-                collection: $refs.collection,
-                book: book?.name ?? '',
-                song: $refs.chapter ?? ''
-            };
-            curSong = song;
+            const collection = $refs.collection;
+            const bookId = $refs.book;
+            const number = $refs.chapter ?? '';
             let stale = false;
-            isSongFavorite(song).then((value) => {
+            getSongTitle(collection, bookId, number).then(async (title) => {
+                if (stale) {
+                    return;
+                }
+                const song = { collection, book: bookId, id: number, title: title ?? '' };
+                curSong = song;
+                const value = await isSongFavorite(song);
                 if (!stale) {
                     isFavorite = value;
                 }

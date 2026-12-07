@@ -5,12 +5,13 @@ import { writable } from 'svelte/store';
 export interface SongFavoriteItem {
     collection: string;
     book: string;
-    song: string;
+    id: string;
+    title: string;
 }
 
 interface SongFavorites extends DBSchema {
     songFavorites: {
-        key: [string, string, string];
+        key: [string, string, string, string];
         value: SongFavoriteItem;
     };
 }
@@ -19,13 +20,13 @@ let songFavoritesDB: Awaited<ReturnType<typeof openDB<SongFavorites>>> | null = 
 
 async function openSongFavorites() {
     if (!songFavoritesDB) {
-        songFavoritesDB = await openDB<SongFavorites>('songFavorites', 2, {
+        songFavoritesDB = await openDB<SongFavorites>('songFavorites', 3, {
             upgrade(db) {
                 if (db.objectStoreNames.contains('songFavorites')) {
                     db.deleteObjectStore('songFavorites');
                 }
                 db.createObjectStore('songFavorites', {
-                    keyPath: ['collection', 'book', 'song']
+                    keyPath: ['collection', 'book', 'id', 'title']
                 });
             }
         });
@@ -34,15 +35,15 @@ async function openSongFavorites() {
     return songFavoritesDB;
 }
 
-export async function addSongFavorites(collection: string, book: string, song: string) {
+export async function addSongFavorites(item: SongFavoriteItem) {
     const songFavorites = await openSongFavorites();
-    await songFavorites.put('songFavorites', { collection, book, song });
+    await songFavorites.put('songFavorites', item);
     notifyUpdated();
 }
 
 export async function removeSongFavorite(item: SongFavoriteItem) {
     const songFavorites = await openSongFavorites();
-    await songFavorites.delete('songFavorites', [item.collection, item.book, item.song]);
+    await songFavorites.delete('songFavorites', [item.collection, item.book, item.id, item.title]);
     notifyUpdated();
 }
 
@@ -52,8 +53,8 @@ export async function getSongFavoritesByBook(item: {
 }): Promise<SongFavoriteItem[]> {
     const songFavorites = await openSongFavorites();
     const range = IDBKeyRange.bound(
-        [item.collection, item.book, ''],
-        [item.collection, item.book, '￿']
+        [item.collection, item.book, '', ''],
+        [item.collection, item.book, '￿', '￿']
     );
     return songFavorites.getAll('songFavorites', range);
 }
@@ -63,22 +64,19 @@ export async function getSongFavoritesByCollection(item: {
 }): Promise<SongFavoriteItem[]> {
     const songFavorites = await openSongFavorites();
     const range = IDBKeyRange.bound(
-        [item.collection, '', ''],
-        [item.collection, '￿', '￿']
+        [item.collection, '', '', ''],
+        [item.collection, '￿', '￿', '￿']
     );
     return songFavorites.getAll('songFavorites', range);
 }
 
-export async function isSongFavorite(item: {
-    collection: string;
-    book: string;
-    song: string;
-}): Promise<boolean> {
+export async function isSongFavorite(item: SongFavoriteItem): Promise<boolean> {
     const songFavorites = await openSongFavorites();
     const result = await songFavorites.get('songFavorites', [
         item.collection,
         item.book,
-        item.song
+        item.id,
+        item.title
     ]);
     return result !== undefined;
 }
