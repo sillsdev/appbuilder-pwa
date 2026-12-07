@@ -751,7 +751,10 @@ The verse on image component.
         if (n < editors.length) {
             const itemWidth = editors[0].offsetWidth; // Calculate the width of each carousel item
 
-            const scrollDistance = n * itemWidth; // Calculate the total scroll distance to reach the nth child
+            // In RTL, scrollLeft is 0 at the start and negative toward the end,
+            // so a positive value would be clamped to 0 (always the first pane).
+            const sign = getComputedStyle(carousel).direction === 'rtl' ? -1 : 1;
+            const scrollDistance = sign * n * itemWidth; // Calculate the total scroll distance to reach the nth child
 
             carousel.scrollTo({ left: scrollDistance, behavior: 'auto' }); // Scroll the carousel to the desired position
         } else {
@@ -966,7 +969,8 @@ The verse on image component.
             const el: HTMLDivElement = e.currentTarget;
             clearTimeout(scrollTimeout);
             scrollTimeout = setTimeout(() => {
-                const index = Math.round(el?.scrollLeft / el?.clientWidth);
+                // scrollLeft is negative in RTL layouts
+                const index = Math.round(Math.abs(el?.scrollLeft) / el?.clientWidth);
                 adjustCarousel(index);
             }, 25);
         }}
