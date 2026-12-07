@@ -1,6 +1,7 @@
 import type { LoadEvent } from '@sveltejs/kit';
 import initSqlJs, { type Database } from 'sql.js';
 import { SvelteMap } from 'svelte/reactivity';
+import { persistedLocal } from './storage';
 
 // Store for vernacularLanguage
 export const vernacularLanguageId = $state({ value: '' });
@@ -127,6 +128,10 @@ class CurrentReversal {
 }
 
 export const currentReversal = new CurrentReversal();
+
+// Flashcards: whether the gloss is shown on the front of the card, and the gloss languages to show
+export const flashcardsGlossFirst = persistedLocal('flashcardsGlossFirst', false);
+export const flashcardsGlossLanguages = persistedLocal<string[]>('flashcardsGlossLanguages', []);
 
 // Store for database instance
 let sql: Awaited<ReturnType<typeof initSqlJs>> | null = null;

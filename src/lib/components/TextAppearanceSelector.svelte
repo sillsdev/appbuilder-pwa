@@ -2,6 +2,8 @@
 @component
 The navbar component. We have sliders that update reactively to both font size and line height.
 3 buttons to change the style from normal, sepia and dark.
+
+WARNING! variables that could be changed here need to be added as dependencies in /text/:triggerPagerReset
 -->
 
 <script module lang="ts">
