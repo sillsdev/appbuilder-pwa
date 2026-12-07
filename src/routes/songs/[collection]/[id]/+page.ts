@@ -9,7 +9,8 @@ const songs: Record<string, string> = import.meta.glob('./*.txt', {
     query: '?url'
 });
 
-export const load: PageLoad = async ({ params, fetch }) => {
+export const load: PageLoad = async ({ params, fetch, depends }) => {
+    depends('note:songFavorites');
     const id = params.id;
     const collection = params.collection;
     const refs = referenceStore();

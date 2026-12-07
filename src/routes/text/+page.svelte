@@ -164,7 +164,7 @@
     );
 
     const showSearch = !!config.mainFeatures['search'];
-    let showFavorite = $state((bookType == 'songs' ?? book?.type == 'songs') ? true : false);
+    const showFavorite = $derived(bookType === 'songs');
     let isFavorite = $state(false);
     let curSong = $state({ collection: '', book: '', id: '', title: '' });
     const showAudio = !!config.mainFeatures['audio-allow-turn-on-off'];
@@ -364,7 +364,6 @@
     $effect(() => {
         if (bookType !== 'songs') {
             isFavorite = false; // If it is not a song book
-            showFavorite = false;
         } else {
             void $songFavoritesLastUpdated;
             const collection = $refs.collection;
