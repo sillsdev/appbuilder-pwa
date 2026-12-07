@@ -376,7 +376,6 @@ LOGGING:
                 chapter = '1';
             }
 
-
             const actions: { [key in RenderEvent]?: ProskommaRenderAction[] } =
                 compileRenderActions(renderFeatures, {
                     document: document,
