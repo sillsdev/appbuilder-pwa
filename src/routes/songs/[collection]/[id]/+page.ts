@@ -43,10 +43,13 @@ export const load: PageLoad = async ({ params, fetch, depends }) => {
         console.error('Error fetching song number text file:', error);
     }
 
-    console.log(refs);
-    favoriteData = (await getSongFavoritesByBook({ collection: collection, book: id })).map(
-        (favorite) => ({ number: favorite.id, title: favorite.title })
-    );
+    try {
+        favoriteData = (await getSongFavoritesByBook({ collection: collection, book: id })).map(
+            (favorite) => ({ number: favorite.id, title: favorite.title })
+        );
+    } catch (error) {
+        console.error('Failed to open Favorite Songs Database Error: ' + error);
+    }
 
     return {
         songsByTitle: titleData
