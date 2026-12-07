@@ -28,55 +28,60 @@
     let { children, data: _data }: Props = $props();
 
     const inSearchRoute = $derived(page.route.id?.endsWith('/search'));
+    // Games have their own navbar, with their own actions
+    const inGamesRoute = $derived(page.route.id?.startsWith('/lexicon/games'));
 </script>
 
 <div
-    class="flex flex-col fixed h-screen w-screen"
+    class="flex flex-col fixed w-screen"
+    style="height:100vh;height:100dvh;"
     style:background-color={$backgroundColor}
     style:color={$themeColors['TextColor']}
 >
-    <Navbar
-        showBackButton={inSearchRoute || !!selectedWord.value}
-        backNavigation={() => {
-            if (selectedWord.value) {
-                selectWord(null, !inSearchRoute);
-            } else {
-                goto(resolve('/lexicon'));
-            }
-        }}
-    >
-        {#snippet start()}
-            <label for="sidebar">
-                <div
-                    class="dy-btn dy-btn-ghost normal-case text-xl font-bold pl-1"
-                    style:color={$actionBarColor}
-                >
-                    {inSearchRoute ? $t['Menu_Search'] : config.name}
-                </div>
-            </label>
-        {/snippet}
-        {#snippet end()}
-            <div class="flex flex-nowrap">
-                <div id="extraButtons">
-                    <button
-                        class="dy-btn dy-btn-ghost dy-btn-circle"
-                        onclick={() => {
-                            goto(resolve(`/lexicon/search`)).then(() => selectWord(null));
-                        }}
+    {#if !inGamesRoute}
+        <Navbar
+            showBackButton={inSearchRoute || !!selectedWord.value}
+            backNavigation={() => {
+                if (selectedWord.value) {
+                    selectWord(null, !inSearchRoute);
+                } else {
+                    goto(resolve('/lexicon'));
+                }
+            }}
+        >
+            {#snippet start()}
+                <label for="sidebar">
+                    <div
+                        class="dy-btn dy-btn-ghost normal-case text-xl font-bold pl-1"
+                        style:color={$actionBarColor}
                     >
-                        <SearchIcon color={$actionBarColor} />
-                    </button>
-                    {#if showTextAppearance($fontChoices)}
+                        {inSearchRoute ? $t['Menu_Search'] : config.name}
+                    </div>
+                </label>
+            {/snippet}
+            {#snippet end()}
+                <div class="flex flex-nowrap">
+                    <div id="extraButtons">
                         <button
                             class="dy-btn dy-btn-ghost dy-btn-circle"
-                            onclick={() => modal.open(ModalType.TextAppearance)}
+                            onclick={() => {
+                                goto(resolve(`/lexicon/search`)).then(() => selectWord(null));
+                            }}
                         >
-                            <TextAppearanceIcon color={$actionBarColor} />
+                            <SearchIcon color={$actionBarColor} />
                         </button>
-                    {/if}
+                        {#if showTextAppearance($fontChoices)}
+                            <button
+                                class="dy-btn dy-btn-ghost dy-btn-circle"
+                                onclick={() => modal.open(ModalType.TextAppearance)}
+                            >
+                                <TextAppearanceIcon color={$actionBarColor} />
+                            </button>
+                        {/if}
+                    </div>
                 </div>
-            </div>
-        {/snippet}
-    </Navbar>
+            {/snippet}
+        </Navbar>
+    {/if}
     {@render children?.()}
 </div>

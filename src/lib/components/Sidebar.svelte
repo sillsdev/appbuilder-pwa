@@ -35,6 +35,7 @@ The sidebar/drawer.
         BookmarkIcon,
         CalendarMonthIcon,
         DownloadIcon,
+        FlashcardsIcon,
         HighlightIcon,
         HistoryIcon,
         HomeIcon,
@@ -74,6 +75,7 @@ The sidebar/drawer.
         !!config.mainFeatures['layout-config-change-nav-drawer-menu'] && moreThanOneCollection;
     const showContents = !!contents.screens?.length;
     const showSearch = !!config.mainFeatures['search'];
+    const showFlashcards = isDAB(config) && !!config.mainFeatures['flashcards'];
     const showHistory = !!config.mainFeatures['history'];
     const showSettings = !!userPreferenceSettings.length;
     const showDownloadManager = !!config.mainFeatures['audio-download-manager'];
@@ -181,6 +183,16 @@ The sidebar/drawer.
                     </button>
                 </li>
             {/if}
+            {#if showFlashcards}
+                <li>
+                    <button
+                        style:color={textColor}
+                        onclick={() => goto(resolve('/lexicon/games/flashcards'))}
+                    >
+                        <FlashcardsIcon color={iconColor} />{$t['Menu_Flashcards']}
+                    </button>
+                </li>
+            {/if}
             {#if showLayouts}
                 <li>
                     <!-- svelte-ignore a11y_missing_attribute -->
@@ -189,7 +201,7 @@ The sidebar/drawer.
                     </button>
                 </li>
             {/if}
-            {#if showAccount || showSearch || showLayouts}
+            {#if showAccount || showSearch || showFlashcards || showLayouts}
                 <div class="dy-divider m-1"></div>
             {/if}
             {#if showHistory}
