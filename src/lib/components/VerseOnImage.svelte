@@ -93,11 +93,16 @@ The verse on image component.
     let textboxWidthPercent = $state(84);
     let textboxWidth = $state(0);
     function updateTextboxWidth(percent: number) {
+        // Keep the textbox centered on its current center while changing width,
+        // shifting it only as needed to stay within the image.
         const parentRect = parentDiv.getBoundingClientRect();
-        textboxWidth = Math.min(
-            (imageWidth * percent) / 100,
-            parentRect.width + parentRect.left - textX
+        const center = textX + textboxWidth / 2;
+        const newWidth = Math.min((imageWidth * percent) / 100, parentRect.width);
+        textX = Math.min(
+            Math.max(center - newWidth / 2, parentRect.left),
+            parentRect.right - newWidth
         );
+        textboxWidth = newWidth;
     }
     let textShadowMode = $state('glow');
     let textShadowValue = $state(15);
@@ -751,7 +756,10 @@ The verse on image component.
         if (n < editors.length) {
             const itemWidth = editors[0].offsetWidth; // Calculate the width of each carousel item
 
-            const scrollDistance = n * itemWidth; // Calculate the total scroll distance to reach the nth child
+            // In RTL, scrollLeft is 0 at the start and negative toward the end,
+            // so a positive value would be clamped to 0 (always the first pane).
+            const sign = getComputedStyle(carousel).direction === 'rtl' ? -1 : 1;
+            const scrollDistance = sign * n * itemWidth; // Calculate the total scroll distance to reach the nth child
 
             carousel.scrollTo({ left: scrollDistance, behavior: 'auto' }); // Scroll the carousel to the desired position
         } else {
@@ -966,7 +974,8 @@ The verse on image component.
             const el: HTMLDivElement = e.currentTarget;
             clearTimeout(scrollTimeout);
             scrollTimeout = setTimeout(() => {
-                const index = Math.round(el?.scrollLeft / el?.clientWidth);
+                // scrollLeft is negative in RTL layouts
+                const index = Math.round(Math.abs(el?.scrollLeft) / el?.clientWidth);
                 adjustCarousel(index);
             }, 25);
         }}
@@ -1173,7 +1182,11 @@ The verse on image component.
         <!-- Font Color Pane -->
         <div class="dy-carousel-item editorPane" style="padding-top: 1rem;">
             <!-- Color Picker -->
-            <ColorPicker isDialog={false} bind:hex={fontColor} />
+            <!-- Color picker contents are always LTR (hex codes, hue/saturation layout),
+                 but its placement follows the interface direction (flex-start). -->
+            <div dir="ltr" style="align-self: flex-start;">
+                <ColorPicker isDialog={false} bind:hex={fontColor} />
+            </div>
         </div>
 
         <!-- Word Editor Pane -->
@@ -1182,7 +1195,9 @@ The verse on image component.
                 {$t['Text_On_Image_Highlight_Words']}
             </div>
             <div class="flex flex-row flex-wrap flex-wrap-reverse gap-5">
-                <ColorPicker bind:hex={wordColor} isDialog={false} />
+                <div dir="ltr" style="display: contents;">
+                    <ColorPicker bind:hex={wordColor} isDialog={false} />
+                </div>
                 <div class="flex flex-row gap-2 justify-center grow">
                     <div class="flex items-center">
                         <button
