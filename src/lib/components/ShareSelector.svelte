@@ -129,7 +129,8 @@ A component providing a dropdown where you can choose to download audio or video
             await shareAudio(
                 reference,
                 await selectedVerses.getCompositeText(),
-                reference.replace(/[\\/:*?"<>|]/g, '_') + outputFormat.fileExtension,
+                reference.replace(/\u200F/g, '').replace(/[\\/:*?"<>|]/g, '_') +
+                    outputFormat.fileExtension,
                 new Blob([output.target.buffer as BlobPart], {
                     type: outputFormat.mimeType
                 }),

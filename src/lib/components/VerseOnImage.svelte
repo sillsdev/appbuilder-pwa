@@ -60,6 +60,8 @@ The verse on image component.
     );
     let downloadProgress = $state(0);
     const reference = $derived(selectedVerses.getCompositeReference());
+    // The reference may contain right-to-left marks (RTL collections); keep them out of file names.
+    const fileBaseName = $derived(reference.replace(/\u200F/g, ''));
     let verses: string = $state('');
     let imgSrc: string = $state('');
     let parentDiv: HTMLDivElement;
@@ -425,7 +427,7 @@ The verse on image component.
                 fetch(dataUrl)
                     .then((response) => response.blob())
                     .then((blob) => {
-                        shareImage(reference, verses, reference + '.png', blob);
+                        shareImage(reference, verses, fileBaseName + '.png', blob);
                     })
                     .catch((error) => {
                         console.error('Error fetching data:', error);
@@ -481,7 +483,7 @@ The verse on image component.
                 fetch(dataUrl)
                     .then((response) => response.blob())
                     .then((blob) => {
-                        const filename = reference + '.png';
+                        const filename = fileBaseName + '.png';
                         const file = new File([blob], filename, { type: 'image/png' });
                         const url = URL.createObjectURL(file);
 
@@ -686,7 +688,7 @@ The verse on image component.
             const blob = new Blob([buffer], {
                 type: useWebm ? 'video/webm' : 'video/mp4'
             });
-            const filename = reference + (useWebm ? '.webm' : '.mp4');
+            const filename = fileBaseName + (useWebm ? '.webm' : '.mp4');
             const file = new File([blob], filename, {
                 type: useWebm ? 'video/webm' : 'video/mp4'
             });

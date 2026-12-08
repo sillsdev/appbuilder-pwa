@@ -4,6 +4,7 @@ import { persistedLocal } from '$lib/data/stores/storage';
 import type { RenderScopeLevel } from '$lib/render-sofria/common';
 import type { AnchorReference } from '$lib/scripts/scripture-reference-utils';
 import { derived, get, writable, type Writable } from 'svelte/store';
+import * as numerals from '../../scripts/numeralSystem';
 import { isDefined } from '../../scripts/stringUtils';
 import { loadDocSetIfNotLoaded } from '../scripture';
 import { logs } from './log';
@@ -86,6 +87,46 @@ export function getReference(item: Omit<Selection, 'reference'>) {
             ?.find((x) => x.id === item.collection)
             ?.books.find((x) => x.id === item.book)?.name || item.book;
     return bookName + ' ' + item.chapter + separator + item.verse;
+}
+
+/**
+ * Returns a function that formats chapter/verse numbers using the
+ * numeral system configured for the given book (e.g. Persian digits).
+ */
+function numberFormatter(collection: string, book: string) {
+    const numeralSystem = numerals.systemForBook(scriptureConfig.bookCollections, collection, book);
+    return (value: string | number) =>
+        String(value).replace(/\d+/g, (digits) => numerals.formatNumber(numeralSystem, digits));
+}
+
+/**
+ * Returns a right-to-left mark for RTL collections (empty string otherwise).
+ * Placed before chapter/verse separators so that, as in the native app, the
+ * reference reads right to left. Without it, digits such as Persian (bidi type
+ * EN) and the separator between them form one left-to-right number run.
+ */
+function rtlMark(collection: string) {
+    const textDirection = scriptureConfig.bookCollections?.find((x) => x.id === collection)?.style
+        ?.textDirection;
+    return textDirection?.toLowerCase() === 'rtl' ? '\u200F' : '';
+}
+
+/**
+ * Formats a verse id, which may be a bridge such as "16-17", the way ScriptureView
+ * formats verse numbers: numeral system digits and, for RTL collections, a
+ * right-to-left mark before the range separator.
+ */
+function formatVerse(collection: string, book: string, verse: string) {
+    const numeralSystem = numerals.systemForBook(scriptureConfig.bookCollections, collection, book);
+    const direction =
+        scriptureConfig.bookCollections?.find((x) => x.id === collection)?.style?.textDirection ??
+        'ltr';
+    try {
+        return numerals.formatNumberRange(numeralSystem, verse, direction);
+    } catch {
+        // Not a number or number range; convert any digits it contains
+        return numberFormatter(collection, book)(verse);
+    }
 }
 
 export async function getVerseText(item: Selection, item2?: Selection) {
@@ -307,6 +348,7 @@ function createSelectedVerses() {
             const index = Number(i);
             if (index > -1 && index < selections.length) {
                 const selection = selections[index];
+                const fmt = numberFormatter(selection.collection, selection.book);
                 const separator = scriptureConfig.bookCollections?.find(
                     (x) => x.id === selection.collection
                 )?.features['ref-chapter-verse-separator'];
@@ -314,7 +356,14 @@ function createSelectedVerses() {
                     scriptureConfig.bookCollections
                         ?.find((x) => x.id === selection.collection)
                         ?.books.find((x) => x.id === selection.book)?.name || selection.book;
-                return bookName + ' ' + selection.chapter + separator + selection.verse;
+                return (
+                    bookName +
+                    ' ' +
+                    fmt(selection.chapter) +
+                    rtlMark(selection.collection) +
+                    separator +
+                    formatVerse(selection.collection, selection.book, selection.verse)
+                );
             } else {
                 return '';
             }
@@ -326,6 +375,7 @@ function createSelectedVerses() {
                 return selectedVerses.getReference(0);
             } else {
                 const selectionStart = selections[0];
+                const fmt = numberFormatter(selectionStart.collection, selectionStart.book);
                 const verseSeparator = scriptureConfig.bookCollections?.find(
                     (x) => x.id === selectionStart.collection
                 )?.features['ref-chapter-verse-separator'];
@@ -341,7 +391,12 @@ function createSelectedVerses() {
                         ?.books.find((x) => x.id === selectionStart.book)?.name ||
                     selectionStart.book;
                 let reference =
-                    bookName + ' ' + selectionStart.chapter + verseSeparator + selectionStart.verse;
+                    bookName +
+                    ' ' +
+                    fmt(selectionStart.chapter) +
+                    rtlMark(selectionStart.collection) +
+                    verseSeparator +
+                    fmt(selectionStart.verse);
                 let wasConsecutive = false;
                 let lastVerse = Number(selectionStart.verse);
                 let currVerse = Number(selectionStart.verse);
@@ -350,19 +405,19 @@ function createSelectedVerses() {
                     currVerse = Number(selections[i].verse);
                     if (currVerse - lastVerse > 1) {
                         if (wasConsecutive) {
-                            reference += lastVerse;
+                            reference += fmt(lastVerse);
                             wasConsecutive = false;
                         }
-                        reference += verseListSeparator + ' ' + currVerse;
+                        reference += verseListSeparator + ' ' + fmt(currVerse);
                     } else {
                         if (reference.charAt(reference.length - 1) != rangeSeparator) {
-                            reference += rangeSeparator;
+                            reference += rtlMark(selectionStart.collection) + rangeSeparator;
                             wasConsecutive = true;
                         }
                     }
                 }
                 if (reference.charAt(reference.length - 1) == rangeSeparator) {
-                    reference += currVerse;
+                    reference += fmt(currVerse);
                 }
                 return reference;
             }
