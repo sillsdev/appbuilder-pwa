@@ -111,6 +111,24 @@ function rtlMark(collection: string) {
     return textDirection?.toLowerCase() === 'rtl' ? '\u200F' : '';
 }
 
+/**
+ * Formats a verse id, which may be a bridge such as "16-17", the way ScriptureView
+ * formats verse numbers: numeral system digits and, for RTL collections, a
+ * right-to-left mark before the range separator.
+ */
+function formatVerse(collection: string, book: string, verse: string) {
+    const numeralSystem = numerals.systemForBook(scriptureConfig.bookCollections, collection, book);
+    const direction =
+        scriptureConfig.bookCollections?.find((x) => x.id === collection)?.style?.textDirection ??
+        'ltr';
+    try {
+        return numerals.formatNumberRange(numeralSystem, verse, direction);
+    } catch {
+        // Not a number or number range; convert any digits it contains
+        return numberFormatter(collection, book)(verse);
+    }
+}
+
 export async function getVerseText(item: Selection, item2?: Selection) {
     const proskomma = get(pk);
     const scriptureCV =
@@ -344,7 +362,7 @@ function createSelectedVerses() {
                     fmt(selection.chapter) +
                     rtlMark(selection.collection) +
                     separator +
-                    fmt(selection.verse)
+                    formatVerse(selection.collection, selection.book, selection.verse)
                 );
             } else {
                 return '';
