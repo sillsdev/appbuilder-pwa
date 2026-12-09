@@ -1,5 +1,4 @@
 import { getSongFavoritesByBook } from '$lib/data/songFavorites';
-import { referenceStore } from '$lib/data/stores/reference';
 import type { PageLoad } from './$types';
 
 const songs: Record<string, string> = import.meta.glob('./*.txt', {
@@ -13,11 +12,10 @@ export const load: PageLoad = async ({ params, fetch, depends }) => {
     depends('note:songFavorites');
     const id = params.id;
     const collection = params.collection;
-    const refs = referenceStore();
 
     let titleData = '';
     let numberData = '';
-    let favoriteData;
+    let favoriteData: { number: string; title: string }[] = [];
 
     try {
         const titleKey = `./${collection}-${id}-songs-by-title.txt`;
@@ -44,9 +42,9 @@ export const load: PageLoad = async ({ params, fetch, depends }) => {
     }
 
     try {
-        favoriteData = (await getSongFavoritesByBook({ collection: collection, book: id })).map(
-            (favorite) => ({ number: favorite.id, title: favorite.title })
-        );
+        favoriteData = (await getSongFavoritesByBook({ collection: collection, book: id }))
+            .sort((a, b) => Number(a.id) - Number(b.id))
+            .map((favorite) => ({ number: favorite.id, title: favorite.title }));
     } catch (error) {
         console.error('Failed to open Favorite Songs Database Error: ' + error);
     }

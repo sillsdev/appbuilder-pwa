@@ -16,11 +16,11 @@ interface SongFavorites extends DBSchema {
     };
 }
 
-let songFavoritesDB: Awaited<ReturnType<typeof openDB<SongFavorites>>> | null = null;
+let songFavoritesDB: ReturnType<typeof openDB<SongFavorites>> | null = null;
 
 async function openSongFavorites() {
     if (!songFavoritesDB) {
-        songFavoritesDB = await openDB<SongFavorites>('songFavorites', 4, {
+        songFavoritesDB = openDB<SongFavorites>('songFavorites', 1, {
             upgrade(db) {
                 if (db.objectStoreNames.contains('songFavorites')) {
                     db.deleteObjectStore('songFavorites');
@@ -29,6 +29,9 @@ async function openSongFavorites() {
                     keyPath: ['collection', 'book', 'id']
                 });
             }
+        }).catch((error) => {
+            songFavoritesDB = null;
+            throw error;
         });
     }
 

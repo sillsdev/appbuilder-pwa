@@ -161,6 +161,7 @@
     const showSearch = !!config.mainFeatures['search'];
     const showFavorite = $derived(bookType === 'songs');
     let isFavorite = $state(false);
+    let songLoading = $state(false);
     let curSong = $state({ collection: '', book: '', id: '', title: '' });
     const showAudio = !!config.mainFeatures['audio-allow-turn-on-off'];
 
@@ -242,7 +243,7 @@
         font: $currentFont
     });
 
-    const extraIconsExist = $derived(showSearch || showCollection.navbar); //Note: was trying document.getElementById('extraButtons').childElementCount; but that caused it to hang forever.
+    const extraIconsExist = $derived(showSearch || showCollection.navbar || showFavorite); //Note: was trying document.getElementById('extraButtons').childElementCount; but that caused it to hang forever.
     let scrollingDiv: HTMLDivElement | undefined = $state();
 
     let showOverlowMenu = $state(false); //Controls the visibility of the extraButtons div on mobile
@@ -293,16 +294,20 @@
         };
     })();
 
-    function saveFavorite() {
-        if (isFavorite) {
-            removeSongFavorite(curSong);
-        } else {
-            addSongFavorites({
-                collection: curSong.collection,
-                book: curSong.book,
-                id: curSong.id,
-                title: curSong.title
-            });
+    async function saveFavorite() {
+        try {
+            if (isFavorite) {
+                await removeSongFavorite(curSong);
+            } else if (curSong.id) {
+                await addSongFavorites({
+                    collection: curSong.collection,
+                    book: curSong.book,
+                    id: curSong.id,
+                    title: curSong.title || curSong.id
+                });
+            }
+        } catch (error) {
+            console.error('Failed to save song favorite', error);
         }
     }
 
@@ -404,17 +409,31 @@
             const bookId = $refs.book;
             const number = $refs.chapter ?? '';
             let stale = false;
-            getSongTitle(collection, bookId, number).then(async (title) => {
-                if (stale) {
-                    return;
-                }
-                const song = { collection, book: bookId, id: number, title: title ?? '' };
-                curSong = song;
-                const value = await isSongFavorite(song);
-                if (!stale) {
-                    isFavorite = value;
-                }
-            });
+            songLoading = true;
+            curSong = { collection, book: bookId, id: number, title: '' };
+
+            getSongTitle(collection, bookId, number)
+                .then(async (title) => {
+                    if (stale) {
+                        return;
+                    }
+
+                    const song = { collection, book: bookId, id: number, title: title ?? '' };
+                    curSong = song;
+                    const value = await isSongFavorite(song);
+                    if (!stale) {
+                        isFavorite = value;
+                    }
+                })
+                .catch((error) => {
+                    console.error('Failed to load song favorite state', error);
+                })
+                .finally(() => {
+                    if (!stale) {
+                        songLoading = false;
+                    }
+                });
+
             return () => {
                 stale = true;
             };
@@ -504,10 +523,11 @@
                     <div id="extraButtons" class={showOverlowMenu ? 'flex' : 'hidden md:flex'}>
                         <!-- An overflow menu containing the other right-buttons. On mobile it expands when overflowMenuButton is clicked and collpases when handleMenuClick() is called, on larger screens these buttons are always visible. -->
 
-                        <!-- Song Favroite Icon -->
+                        <!-- Song Favorite Icon -->
                         {#if showFavorite}
                             <button
                                 class="dy-btn dy-btn-ghost dy-btn-circle"
+                                disabled={songLoading}
                                 onclick={() => saveFavorite()}
                             >
                                 {#if isFavorite}
