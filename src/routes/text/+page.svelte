@@ -466,15 +466,19 @@
         }, 3000);
     }
 
-    function backNavigation() {
-        if ($contentsStack.length > 0) {
-            const menuId = contentsStack.popItem();
-            goto(resolve(`/contents/${menuId}`));
-        }
-    }
-    const showBackButton = $derived(
+    const showContentsBack = $derived(
         contents?.features?.['navigation-type'] === 'up' && $contentsStack.length > 0
     );
+    function backNavigation() {
+        if (showContentsBack) {
+            const menuId = contentsStack.popItem();
+            goto(resolve(`/contents/${menuId}`));
+        } else if (bookType === 'songs') {
+            // Songs are chosen from the song list, so back returns there
+            goto(resolve(`/songs/${$refs.collection}/${$refs.book}`), { replaceState: true });
+        }
+    }
+    const showBackButton = $derived(showContentsBack || bookType === 'songs');
 
     onDestroy(() => {
         // stop audio when changing routes
