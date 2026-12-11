@@ -121,7 +121,8 @@ export function renderUsfm(usfm: string, options: RenderOptions = {}): HTMLDivEl
             lang: 'eng',
             docSet: `eng_${COLLECTION}`,
             bcId: COLLECTION,
-            bcGlossary: options.bcGlossary ?? []
+            bcGlossary: options.bcGlossary ?? [],
+            debugDir: ''
         };
         content = applyFilters(content, usfmFilterFunctions, COLLECTION, BOOK, ctx);
     }
