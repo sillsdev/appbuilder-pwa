@@ -352,12 +352,12 @@ LOGGING:
             '{documents { docSetId id bookCode: header(id: "bookCode") } }'
         );
 
-        if (logThisPanel && $scriptureLogs.docResult) {
+        if (untrack(() => logThisPanel) && $scriptureLogs.docResult) {
             console.warn('book query result: %o', bookDocuments);
         }
 
         for (const doc of bookDocuments?.data?.documents ?? []) {
-            if (logThisPanel && $scriptureLogs.docResult) {
+            if (untrack(() => logThisPanel) && $scriptureLogs.docResult) {
                 console.warn(`Checking current doc ${doc.bookCode} against id ${bookCode}`);
             }
             if (doc.docSetId === docSet && doc.bookCode === bookCode) {

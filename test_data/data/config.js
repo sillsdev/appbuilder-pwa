@@ -12117,6 +12117,9 @@ export default {
       "Song_List_By_Title": {
         "en": "BY TITLE"
       },
+      "Song_List_Favorites": {
+        "en": "FAVORITES"
+      },
       "Text_On_Image_Title": {
         "en": "Image"
       },
