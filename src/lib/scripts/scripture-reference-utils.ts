@@ -853,7 +853,7 @@ function lastVerseInChapter(book: string, chapter: string, docSet: string): stri
     }
     const verses = Object.keys(chapterEntry);
     const lastVerse = verses[verses.length - 1];
-    return lastVerse;
+    return lastVerse ?? '0';
 }
 type CreatedReference = ReturnType<typeof createReference>;
 function createReference(

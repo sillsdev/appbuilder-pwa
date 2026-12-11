@@ -4,7 +4,6 @@ import {
     checkSettingIs,
     type GlossaryBlock,
     type GlossaryQueryResult,
-    type Modal,
     type PlanStore,
     type ScriptureLogConfig
 } from '$lib/data/stores';
@@ -225,6 +224,10 @@ export type RenderWorkspace<Scratch extends DefaultScratchpad = DefaultScratchpa
             render: boolean;
             verse: string;
             phraseIndex?: number;
+            /**
+             * add phrase-index and other markings to phraseDivs
+             */
+            markPhrase: boolean;
         };
         root: HTMLDivElement;
         scopeManager: ScopeManager;
@@ -463,3 +466,5 @@ export function compileRenderActions(
     }
     return actions;
 }
+
+export const NONE = 'none' as const;

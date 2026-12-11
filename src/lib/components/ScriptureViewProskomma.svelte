@@ -69,6 +69,7 @@ LOGGING:
     import { renderFeatures } from '$lib/render-sofria';
     import {
         compileRenderActions,
+        NONE,
         type RenderEvent,
         type RenderWorkspace
     } from '$lib/render-sofria/common';
@@ -382,8 +383,9 @@ LOGGING:
                     root: scriptureRoot,
                     scopeManager: new ScopeManager(),
                     currentTextPosition: {
-                        verse: 'none',
-                        render: !verseRange
+                        verse: NONE,
+                        render: !verseRange,
+                        markPhrase: true
                     },
                     logSettings: logThisPanel ? $scriptureLogs : {},
                     scratch: {},
