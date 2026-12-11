@@ -20,6 +20,7 @@ import { convertMarkdownsToMilestones } from './convertMarkdown';
 import {
     createHashedFile,
     createOutputDir,
+    deleteOutputDir,
     getHashedNameFromContents,
     joinUrlPath
 } from './fileUtils';
@@ -459,6 +460,7 @@ export type ConvertBookContext = {
     docSet: string;
     bcId: string;
     bcGlossary: string[];
+    debugDir: string;
 };
 
 const unsupportedBookTypes = ['audio-only', 'quiz', 'undefined'];
@@ -511,8 +513,16 @@ export async function convertBooks(
             lang: collection.languageCode,
             docSet: collection.languageCode + '_' + collection.id,
             bcId: collection.id,
-            bcGlossary: []
+            bcGlossary: [],
+            debugDir: verbose > 10 ? path.join(dataDir, 'books-full', collection.id) : ''
         };
+
+        if (context.debugDir) {
+            createOutputDir(context.debugDir);
+        } else {
+            deleteOutputDir(context.debugDir);
+        }
+
         if (verbose && usedLangs.has(context.lang)) {
             console.warn(
                 `Language ${context.lang} already used in another collection. Proceeding anyway.`
@@ -1042,11 +1052,9 @@ function convertScriptureBook(
         }
         // Cannot use GraphQL mutation asynchronously since content with triple double quotes
         // in the contents (see Scriptoria project 3949 for an example) will fail to load.
-        if (context.verbose > 10) {
-            const bookFullDir = path.join(context.dataDir, 'books-full', context.bcId);
-            const bookPath = path.join(bookFullDir, file);
+        if (context.debugDir) {
+            const bookPath = path.join(context.debugDir, file);
             console.log(`Writing file: ${bookPath}`);
-            createOutputDir(bookFullDir);
             fs.writeFileSync(bookPath, content);
         }
         const selectors = { lang: context.lang, abbr: context.bcId };
