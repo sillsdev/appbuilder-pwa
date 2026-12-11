@@ -50,7 +50,7 @@ jobs:
             - name: Get AppBuilder Version
               id: get_version
               run: |
-                  npx ts-node convert/fetchTags.ts >> $GITHUB_OUTPUT
+                  npx tsx convert/fetchTags.ts >> $GITHUB_OUTPUT
 
             - name: Fetch Test Projects Index
               id: projects_cache_key
