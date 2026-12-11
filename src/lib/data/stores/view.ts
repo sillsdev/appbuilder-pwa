@@ -117,6 +117,9 @@ export const bodyLineHeight = persistedLocal('bodyLineHeight', 175);
 /**Font size of contents elements */
 export const contentsFontSize = persistedLocal('contentsFontSize', 17);
 
+/**Selected song list tab (0 = by number, 1 = by title, 2 = favorites), shared by all song books */
+export const songListTab = persistedLocal('songListTab', 0);
+
 export const showDesktopSidebar = derived(
     userSettings,
     ($userSettings) => $userSettings['desktop-sidebar'] ?? defaultSettings['desktop-sidebar']

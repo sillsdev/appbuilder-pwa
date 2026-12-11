@@ -5,7 +5,7 @@
     import BookSelector from '$lib/components/BookSelector.svelte';
     import ChapterSelector from '$lib/components/ChapterSelector.svelte';
     import Navbar from '$lib/components/Navbar.svelte';
-    import { bodyFontSize, convertStyle, nextRef, refs, s, t } from '$lib/data/stores';
+    import { bodyFontSize, convertStyle, nextRef, refs, s, songListTab, t } from '$lib/data/stores';
     import { SearchIcon } from '$lib/icons';
     import { navigateToText } from '$lib/navigate';
     import type { PageData } from './$types.js';
@@ -21,9 +21,10 @@
         $t['Song_List_By_Title'],
         $t['Song_List_Favorites']
     ]);
-    let curTab = $state(0);
+    // Kept in a store so the tab is still selected after viewing a song and coming back
+    const curTab = $derived($songListTab >= 0 && $songListTab < tabs.length ? $songListTab : 0);
     function changeTab(newTab: number) {
-        curTab = newTab;
+        $songListTab = newTab;
     }
     let actionBarColor = $derived($s?.['ui.bar.action']['background-color']);
     let tabUnderlineColor = $derived($s?.['ui.song.tabs']['color']);
