@@ -21,6 +21,12 @@ A component that displays the book tabs and allows the user to switch between th
         base: '/src/gen-assets/icons/tabs'
     }) as Record<string, string>;
 
+    interface Props {
+        onChangeTab: (newTab: number) => void;
+    }
+
+    let { onChangeTab }: Props = $props();
+
     const bookTabs = $derived(
         scriptureConfig.bookCollections
             ?.find((x) => x.id === $refs.collection)
@@ -29,6 +35,7 @@ A component that displays the book tabs and allows the user to switch between th
 
     function changeTab(newTab: number) {
         refs.setBookTab(newTab);
+        onChangeTab(newTab);
     }
     function getImageName(tabType?: string) {
         return (tabType && scriptureConfig.tabTypes?.[tabType]?.images?.[0]?.file) || '';

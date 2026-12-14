@@ -593,7 +593,7 @@
             {/snippet}
         </Navbar>
         {#if bookTabs}
-            <BookTabs></BookTabs>
+            <BookTabs onChangeTab={() => pager?.setupSettingsCache()} />
         {/if}
     </div>
 
