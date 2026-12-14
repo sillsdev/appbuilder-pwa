@@ -154,7 +154,8 @@
             scriptureConfig,
             'audio-phrase-end-chars',
             $refs.collection,
-            $refs.book
+            $refs.book,
+            $refs.bookTab > 0 ? $refs.bookTab - 1 : null
         )
     );
 
@@ -664,13 +665,19 @@
                                       scriptureConfig,
                                       'show-border-intro',
                                       settings.references.collection,
-                                      settings.references.book
+                                      settings.references.book,
+                                      settings.type === 'rich' && settings.references.bookTab > 0
+                                          ? settings.references.bookTab - 1
+                                          : null
                                   )
                                 : getFeatureValueBoolean(
                                       scriptureConfig,
                                       'show-border',
                                       settings.references.collection,
-                                      settings.references.book
+                                      settings.references.book,
+                                      settings.type === 'rich' && settings.references.bookTab > 0
+                                          ? settings.references.bookTab - 1
+                                          : null
                                   ))
                         )}
                     {#if panelBook?.type === 'story' && settings.type === 'rich'}

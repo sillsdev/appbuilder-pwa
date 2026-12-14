@@ -185,7 +185,8 @@ export class FeatureSpec<Scratch extends DefaultScratchpad = DefaultScratchpad> 
                 f.feature,
                 f.enabledValue,
                 references.collection,
-                references.book
+                references.book,
+                references.bookTab > 0 ? references.bookTab - 1 : null
             )
         );
         const settingFlags = this.flag.filter((f) => 'setting' in f);
