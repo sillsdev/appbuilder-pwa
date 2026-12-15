@@ -92,10 +92,13 @@ export const chapterNumber = new FeatureSpec<{ mark?: MarkScratch }>(
                 !workspace.scratch.mark?.deferChapterNum &&
                 renderIfRegularOrIfHackedIntro(workspace),
             action: ({ workspace }) => {
-                (
-                    workspace.root.querySelector('[data-verse="title"]') ??
-                    workspace.root.firstChild
-                )?.after(workspace.root.querySelector('div.c')!);
+                const chapter = workspace.root.querySelector('div.c');
+                if (chapter) {
+                    (
+                        workspace.root.querySelector('[data-verse="title"]') ??
+                        workspace.root.firstChild
+                    )?.after(chapter);
+                }
             }
         }
     },
