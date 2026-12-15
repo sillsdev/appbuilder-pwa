@@ -82,7 +82,25 @@ export const chapterNumber = new FeatureSpec<{ mark?: MarkScratch }>(
                     }
                 }
             }
-        ]
+        ],
+        endDocument: {
+            stage: 'standard',
+            details: ({ workspace }) => ({
+                deferChapterNum: workspace.scratch.mark?.deferChapterNum
+            }),
+            guard: ({ workspace }) =>
+                !workspace.scratch.mark?.deferChapterNum &&
+                renderIfRegularOrIfHackedIntro(workspace),
+            action: ({ workspace }) => {
+                const chapter = workspace.root.querySelector('div.c');
+                if (chapter) {
+                    (
+                        workspace.root.querySelector('[data-verse="title"]') ??
+                        workspace.root.firstChild
+                    )?.after(chapter);
+                }
+            }
+        }
     },
     { feature: 'show-chapter-numbers', enabledValue: true }
 );
