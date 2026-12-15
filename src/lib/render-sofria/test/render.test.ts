@@ -51,6 +51,19 @@ describe('chapter and verse numbers', () => {
         expect(root.querySelector('div.c')?.textContent).toBe('1');
     });
 
+    test('chapter number renders at top of text (below title)', () => {
+        const root = renderUsfm(`\\mt Genesis\n\\s Heading\n${chapter('\\v 1 Text.')}`);
+        const chapterNum = root.querySelector('div.c')!;
+        const title = chapterNum.compareDocumentPosition(
+            root.querySelector('[data-verse="title"]')!
+        );
+        const heading = chapterNum.compareDocumentPosition(root.querySelector('div.s')!);
+
+        expect(
+            title & Node.DOCUMENT_POSITION_PRECEDING && heading & Node.DOCUMENT_POSITION_FOLLOWING
+        ).toBeTruthy();
+    });
+
     test('chapter number renders as div.c-drop', () => {
         const root = renderUsfm(chapter('\\v 1 One. \\v 2 Two.'), {
             features: {

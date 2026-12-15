@@ -82,7 +82,22 @@ export const chapterNumber = new FeatureSpec<{ mark?: MarkScratch }>(
                     }
                 }
             }
-        ]
+        ],
+        endDocument: {
+            stage: 'standard',
+            details: ({ workspace }) => ({
+                deferChapterNum: workspace.scratch.mark?.deferChapterNum
+            }),
+            guard: ({ workspace }) =>
+                !workspace.scratch.mark?.deferChapterNum &&
+                renderIfRegularOrIfHackedIntro(workspace),
+            action: ({ workspace }) => {
+                (
+                    workspace.root.querySelector('[data-verse="title"]') ??
+                    workspace.root.firstChild
+                )?.after(workspace.root.querySelector('div.c')!);
+            }
+        }
     },
     { feature: 'show-chapter-numbers', enabledValue: true }
 );
