@@ -625,7 +625,14 @@
                                   chapter:
                                       (side === 'next'
                                           ? viewSettings.references!.next.chapter
-                                          : viewSettings.references!.prev.chapter) || '1'
+                                          : viewSettings.references!.prev.chapter) || '1',
+                                  // navigating to a different book resets the tab
+                                  bookTab:
+                                      (viewSettings.references![side].book ??
+                                          viewSettings.references!.book) ===
+                                      viewSettings.references!.book
+                                          ? viewSettings.references!.bookTab
+                                          : 0
                               },
                               setBookTab: () => {}
                           }

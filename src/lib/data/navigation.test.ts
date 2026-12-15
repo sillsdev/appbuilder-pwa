@@ -611,6 +611,44 @@ describe('goTo', () => {
         });
     });
 
+    describe('bookTab', () => {
+        async function contextOnTab2() {
+            const navContext = new TestNavigationContext(getTestCatalog, config);
+            await navContext.gotoInitial();
+            await navContext.goto('eng_C01', 'MAT', '2', '1');
+            navContext.updateBookTab(2);
+            return navContext;
+        }
+
+        test('starts on the main tab', async () => {
+            const navContext = new TestNavigationContext(getTestCatalog, config);
+            await navContext.gotoInitial();
+            expect(navContext.bookTab).toBe(0);
+        });
+
+        test('is kept when changing chapter within a book', async () => {
+            const navContext = await contextOnTab2();
+            await navContext.gotoNext();
+            expect(navContext.book).toBe('MAT');
+            expect(navContext.bookTab).toBe(2);
+        });
+
+        test('resets when moving into the next book', async () => {
+            const navContext = await contextOnTab2();
+            await navContext.gotoNext();
+            await navContext.gotoNext();
+            expect(navContext.book).toBe('MRK');
+            expect(navContext.bookTab).toBe(0);
+        });
+
+        test('resets when going to the same book in another collection', async () => {
+            const navContext = await contextOnTab2();
+            await navContext.goto('grc_C02', 'MAT', '1', '1');
+            expect(navContext.book).toBe('MAT');
+            expect(navContext.bookTab).toBe(0);
+        });
+    });
+
     describe('reference', () => {
         test('full reference', async () => {
             const navContext = new TestNavigationContext(getTestCatalog, config);

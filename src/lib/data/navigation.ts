@@ -156,6 +156,8 @@ export class NavigationContext {
         if (!this.initialized) {
             throw new Error('NavigationContext is not initialized; please call gotoInitial()');
         }
+        const prevDocSet = this.docSet;
+        const prevBook = this.book;
         const withFallbacks = await this.handleFallbacks(docSet, book, chapter);
         await this.updateLocation(
             withFallbacks.docSet,
@@ -163,6 +165,10 @@ export class NavigationContext {
             withFallbacks.chapter,
             verse
         );
+        if (this.docSet !== prevDocSet || this.book !== prevBook) {
+            // A tab number is only meaningful within the book it was selected in
+            this.updateBookTab(0);
+        }
         this.updateAudio();
         this.updateHeadings();
         this.updateNextPrev();
