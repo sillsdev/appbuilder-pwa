@@ -22,7 +22,7 @@ function resolveFeature(featureTree: (FeatureConfig | undefined)[], key: string,
         if (config) {
             let feature = config[key];
             if (altKey && (feature === 'inherit' || feature == null)) {
-                feature = config['show-border'];
+                feature = config[altKey];
             }
 
             if (feature != null) {
@@ -34,6 +34,7 @@ function resolveFeature(featureTree: (FeatureConfig | undefined)[], key: string,
 
     if (value === 'inherit') {
         console.error(`Failed to resolve feature ${key}${altKey ? ` (alt: ${altKey})` : ''}!`);
+        return undefined;
     }
 
     return value;
@@ -50,7 +51,7 @@ export function getFeatureValueBoolean(
 
     const collection = config.bookCollections?.find((x) => x.id === collectionId);
     const book = collection?.books.find((x) => x.id === bookId);
-    const bookTab = bookTabIdx ? book?.bookTabs?.tabs[bookTabIdx] : undefined;
+    const bookTab = bookTabIdx !== null ? book?.bookTabs?.tabs[bookTabIdx] : undefined;
 
     const value = resolveFeature(
         [bookTab?.features, book?.features, collection?.features, config.mainFeatures],
@@ -74,7 +75,7 @@ export function getFeatureValueString(
 ): string {
     const collection = config.bookCollections?.find((x) => x.id === collectionId);
     const book = collection?.books.find((x) => x.id === bookId);
-    const bookTab = bookTabIdx ? book?.bookTabs?.tabs[bookTabIdx] : undefined;
+    const bookTab = bookTabIdx !== null ? book?.bookTabs?.tabs[bookTabIdx] : undefined;
 
     const value = resolveFeature(
         [bookTab?.features, book?.features, collection?.features, config.mainFeatures],
