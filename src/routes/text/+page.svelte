@@ -149,15 +149,15 @@
     const bottomNavBarEnabled = config?.bottomNavBarItems && config?.bottomNavBarItems.length > 0;
     const barType = 'book';
 
-    const audioPhraseEndChars = $derived(
-        getFeatureValueString(
+    function getAudioPhraseEndChars(collection: string, book: string, tab: number) {
+        return getFeatureValueString(
             scriptureConfig,
             'audio-phrase-end-chars',
-            $refs.collection,
-            $refs.book,
-            $refs.bookTab > 0 ? $refs.bookTab - 1 : null
-        )
-    );
+            collection,
+            book,
+            tab > 0 ? tab - 1 : null
+        );
+    }
 
     const showSearch = !!config.mainFeatures['search'];
     const showFavorite = $derived(bookType === 'songs');
@@ -186,7 +186,11 @@
             : book?.testament !== 'quiz'
               ? {
                     type: 'rich',
-                    audioPhraseEndChars: audioPhraseEndChars,
+                    audioPhraseEndChars: getAudioPhraseEndChars(
+                        $refs.collection,
+                        $refs.book,
+                        $refs.bookTab
+                    ),
                     bodyFontSize: $bodyFontSize,
                     bodyLineHeight: $bodyLineHeight,
                     bookmarks: $bookmarks,
@@ -608,36 +612,47 @@
                 bind:this={pager}
                 bind:activePanel
                 {viewSettings}
-                setSideSettings={(viewSettings, side) => ({
-                    ...viewSettings,
-                    ...(viewSettings.type === 'rich'
-                        ? {
-                              highlights: Promise.resolve([]),
-                              bookmarks: Promise.resolve([]),
-                              notes: Promise.resolve([]),
-                              references: {
-                                  ...viewSettings.references!,
-                                  book:
-                                      (side === 'next'
-                                          ? viewSettings.references!.next.book
-                                          : viewSettings.references!.prev.book) ||
-                                      viewSettings.references!.book,
-                                  chapter:
-                                      (side === 'next'
-                                          ? viewSettings.references!.next.chapter
-                                          : viewSettings.references!.prev.chapter) || '1',
-                                  // navigating to a different book resets the tab
-                                  bookTab:
-                                      (viewSettings.references![side].book ??
-                                          viewSettings.references!.book) ===
-                                      viewSettings.references!.book
-                                          ? viewSettings.references!.bookTab
-                                          : 0
-                              },
-                              setBookTab: () => {}
-                          }
-                        : {})
-                })}
+                setSideSettings={(viewSettings, side) => {
+                    let ref: ReferenceStore['next'] = { book: null, chapter: null };
+                    let bookTab = 0;
+                    if (viewSettings.type === 'rich') {
+                        if (side === 'next') {
+                            ref = viewSettings.references.next;
+                        } else {
+                            ref = viewSettings.references.prev;
+                        }
+
+                        // navigating to a different book resets the tab
+                        bookTab =
+                            (ref.book ?? viewSettings.references.book) ===
+                            viewSettings.references.book
+                                ? viewSettings.references.bookTab
+                                : 0;
+                    }
+
+                    return {
+                        ...viewSettings,
+                        ...(viewSettings.type === 'rich'
+                            ? {
+                                  highlights: Promise.resolve([]),
+                                  bookmarks: Promise.resolve([]),
+                                  notes: Promise.resolve([]),
+                                  references: {
+                                      ...viewSettings.references,
+                                      book: ref.book || viewSettings.references.book,
+                                      chapter: ref.chapter || '1',
+                                      bookTab
+                                  },
+                                  audioPhraseEndChars: getAudioPhraseEndChars(
+                                      viewSettings.references!.collection,
+                                      ref.book || viewSettings.references.book,
+                                      bookTab
+                                  ),
+                                  setBookTab: () => {}
+                              }
+                            : {})
+                    };
+                }}
                 bookmarks={$bookmarks}
                 notes={$notes}
                 highlights={$highlights}
