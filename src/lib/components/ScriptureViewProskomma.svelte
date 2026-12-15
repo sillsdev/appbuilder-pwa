@@ -230,7 +230,7 @@ LOGGING:
     });
 
     function chapterCount(book: string) {
-        if (references.bookTab > 0 && bookTabs?.tabs[references.bookTab - 1].chapters === 1) {
+        if (references.bookTab > 0 && bookTabs?.tabs[references.bookTab - 1]?.chapters === 1) {
             return 0;
         }
         const count = Object.keys(
@@ -553,7 +553,7 @@ LOGGING:
         renderDocumentSofria(
             currentDocset,
             references.bookTab > 0
-                ? currentBook + bookTabs?.tabs[references.bookTab - 1].bookTabID
+                ? currentBook + (bookTabs?.tabs[references.bookTab - 1]?.bookTabID ?? '')
                 : currentBook,
             currentChapter
         );
