@@ -3,6 +3,7 @@
     "version": "14.8.0",
     "type": "module",
     "scripts": {
+        "postinstall": "patch-package",
         "dev": "ts-node scripts/dev.ts",
         "dev:conc": "ts-node scripts/dev-concurrently.ts",
         "dev:noconvert": "vite dev --host",
@@ -59,6 +60,7 @@
         "globals": "^16.3.0",
         "idb": "^8",
         "jsdom": "^25",
+        "patch-package": "^8.0.1",
         "postcss": "^8.4.14",
         "prettier": "^3.1.0",
         "prettier-plugin-svelte": "^3.2.6",
