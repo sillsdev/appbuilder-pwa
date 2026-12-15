@@ -9,25 +9,34 @@ import type {
     StyleConfig
 } from '$config';
 
-function resolveFeature<F extends FeatureValue>(
-    init: F,
-    config: FeatureConfig | undefined,
-    key: string,
-    mainFeatures: FeatureConfig
-): F {
-    if (config) {
-        const feature = config[key];
-        if (
-            key === 'show-border-intro' &&
-            feature === 'inherit' &&
-            mainFeatures['show-border'] != null
-        ) {
-            return mainFeatures['show-border'] as F;
-        } else if (feature != null && feature !== 'inherit') {
-            return config[key] as F;
+/**
+ * @param featureTree list of feature records, from highest to lowest precedence
+ * @param key
+ * @param altKey
+ */
+function resolveFeature(featureTree: (FeatureConfig | undefined)[], key: string, altKey?: string) {
+    let value: FeatureValue = 'inherit';
+    let i = 0;
+    while (value === 'inherit' && i < featureTree.length) {
+        const config = featureTree[i];
+        if (config) {
+            let feature = config[key];
+            if (altKey && (feature === 'inherit' || feature == null)) {
+                feature = config['show-border'];
+            }
+
+            if (feature != null) {
+                value = feature;
+            }
         }
+        i++;
     }
-    return init;
+
+    if (value === 'inherit') {
+        console.error(`Failed to resolve feature ${key}${altKey ? ` (alt: ${altKey})` : ''}!`);
+    }
+
+    return value;
 }
 
 export function getFeatureValueBoolean(
@@ -35,24 +44,19 @@ export function getFeatureValueBoolean(
     feature: string,
     collectionId: string,
     bookId: string,
-    bookTab: number | null
+    bookTabIdx: number | null
 ): boolean {
     let returnValue = false;
-    let value = config.mainFeatures[feature];
 
     const collection = config.bookCollections?.find((x) => x.id === collectionId);
-    value = resolveFeature(value, collection?.features, feature, config.mainFeatures);
-
     const book = collection?.books.find((x) => x.id === bookId);
-    value = resolveFeature(value, book?.features, feature, config.mainFeatures);
-    if (bookTab !== null) {
-        value = resolveFeature(
-            value,
-            book?.bookTabs?.tabs[bookTab]?.features,
-            feature,
-            config.mainFeatures
-        );
-    }
+    const bookTab = bookTabIdx ? book?.bookTabs?.tabs[bookTabIdx] : undefined;
+
+    const value = resolveFeature(
+        [bookTab?.features, book?.features, collection?.features, config.mainFeatures],
+        feature,
+        feature === 'show-border-intro' ? 'show-border' : undefined
+    );
 
     if (value === true || value === 'yes' || value === 'true') {
         returnValue = true;
@@ -66,23 +70,17 @@ export function getFeatureValueString(
     feature: string,
     collectionId: string,
     bookId: string,
-    bookTab: number | null
+    bookTabIdx: number | null
 ): string {
-    let value = config.mainFeatures[feature] as string;
-
     const collection = config.bookCollections?.find((x) => x.id === collectionId);
-    value = resolveFeature(value, collection?.features, feature, config.mainFeatures);
-
     const book = collection?.books.find((x) => x.id === bookId);
-    value = resolveFeature(value, book?.features, feature, config.mainFeatures);
-    if (bookTab !== null) {
-        value = resolveFeature(
-            value,
-            book?.bookTabs?.tabs[bookTab]?.features,
-            feature,
-            config.mainFeatures
-        );
-    }
+    const bookTab = bookTabIdx ? book?.bookTabs?.tabs[bookTabIdx] : undefined;
+
+    const value = resolveFeature(
+        [bookTab?.features, book?.features, collection?.features, config.mainFeatures],
+        feature,
+        feature === 'show-border-intro' ? 'show-border' : undefined
+    ) as string;
     // console.log('getFeatureValueString %o %o', feature, value);
     return value ?? '';
 }
