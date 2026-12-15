@@ -87,12 +87,12 @@
         </div>
         {#each songArray as song}
             <button
-                class="w-full block justify-start text-left pl-10 border"
+                class="w-full block justify-start text-start ps-10 border"
                 style:border-color={borderColor}
                 onclick={() => completeNavigation(song.number)}
             >
                 <span style={convertStyle($s?.['ui.song.number'])}>{song.number}</span>
-                <span class="pl-2" style={convertStyle($s?.['ui.song.title'])}>{song.title}</span>
+                <span class="ps-2" style={convertStyle($s?.['ui.song.title'])}>{song.title}</span>
             </button>
         {/each}
     </div>
