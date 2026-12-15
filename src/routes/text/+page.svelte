@@ -626,7 +626,8 @@
                                       (side === 'next'
                                           ? viewSettings.references!.next.chapter
                                           : viewSettings.references!.prev.chapter) || '1'
-                              }
+                              },
+                              setBookTab: () => {}
                           }
                         : {})
                 })}
