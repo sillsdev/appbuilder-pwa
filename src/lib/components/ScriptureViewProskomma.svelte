@@ -224,6 +224,7 @@ LOGGING:
 
     $effect(() => {
         if (!bookTabs && references.bookTab > 0) {
+            references.bookTab = 0;
             setBookTab(0);
         }
     });
