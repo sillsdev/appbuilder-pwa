@@ -104,9 +104,6 @@ After you have run `Build PWA Data Files` from Scripture App Builder to populate
 ```bash
 npm install
 npm run convert
-cd data-sandbox
-npm install
-cd ..
 npm run sandbox
 ```
 

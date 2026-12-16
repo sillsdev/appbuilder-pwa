@@ -21,7 +21,7 @@
         "format": "prettier --write .",
         "convert": "ts-node convert/index.ts",
         "convert:watch": "ts-node convert/index.ts --watch",
-        "sandbox": "ts-node data-sandbox/index.ts",
+        "sandbox": "npm --prefix data-sandbox install && ts-node data-sandbox/index.ts",
         "clean": "ts-node scripts/clean.ts",
         "clean:data": "rimraf --glob data/*",
         "clean:all": "npm run clean && npm run clean:data",
