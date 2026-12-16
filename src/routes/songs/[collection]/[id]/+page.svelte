@@ -1,13 +1,17 @@
 <script lang="ts">
     import { goto } from '$app/navigation';
     import { resolve } from '$app/paths';
-    import config from '$assets/config';
+    import { page } from '$app/state';
+    import config, { scriptureConfig } from '$assets/config';
     import BookSelector from '$lib/components/BookSelector.svelte';
     import ChapterSelector from '$lib/components/ChapterSelector.svelte';
     import Navbar from '$lib/components/Navbar.svelte';
+    import { docSetFromCollections } from '$lib/data/navigation.js';
     import { bodyFontSize, convertStyle, nextRef, refs, s, songListTab, t } from '$lib/data/stores';
     import { SearchIcon } from '$lib/icons';
-    import { navigateToText } from '$lib/navigate';
+    import { navigateToText, navigateToUrl } from '$lib/navigate';
+    import * as numerals from '$lib/scripts/numeralSystem';
+    import { onMount } from 'svelte';
     import type { PageData } from './$types.js';
 
     interface Props {
@@ -15,7 +19,23 @@
     }
     let { data }: Props = $props();
 
+    onMount(() => {
+        const docSet = docSetFromCollections(
+            scriptureConfig.bookCollections,
+            page.params.collection!
+        );
+        if (
+            docSet &&
+            ($refs.collection !== page.params.collection || $refs.book !== page.params.id)
+        ) {
+            refs.set({ docSet, book: page.params.id!, chapter: $refs.chapter });
+        }
+    });
+
     const showSearch = !!config.mainFeatures['search'];
+    const numeralSystem = $derived(
+        numerals.systemForBook(scriptureConfig.bookCollections, $refs.collection, $refs.book)
+    );
     let tabs = $derived([
         $t['Song_List_By_Number'],
         $t['Song_List_By_Title'],
@@ -91,7 +111,9 @@
                 style:border-color={borderColor}
                 onclick={() => completeNavigation(song.number)}
             >
-                <span style={convertStyle($s?.['ui.song.number'])}>{song.number}</span>
+                <span style={convertStyle($s?.['ui.song.number'])}
+                    >{numerals.formatNumber(numeralSystem, song.number)}</span
+                >
                 <span class="ps-2" style={convertStyle($s?.['ui.song.title'])}>{song.title}</span>
             </button>
         {/each}
