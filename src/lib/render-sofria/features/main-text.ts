@@ -149,7 +149,7 @@ export const text = new FeatureSpec<
                         const verseDiv = workspace.scopeManager.pop('verses').root;
                         const paragraphDiv = workspace.scopeManager.top('paragraph:main').root;
 
-                        const nonSelectableText = !!paragraphDiv.querySelector(
+                        const nonSelectableText = paragraphDiv.querySelectorAll(
                             'div.txs:not([data-verse])'
                         );
 
@@ -162,9 +162,13 @@ export const text = new FeatureSpec<
                             addToScratchPad(workspace.scratch, 'verses', { orphanedPhrases });
                         }
 
-                        if (orphans.length || nonSelectableText) {
+                        if (orphans.length || nonSelectableText.length) {
                             if (verseInRange(workspace, verseDiv.getAttribute('data-verse')!)) {
                                 workspace.scopeManager.appendContent(verseDiv);
+                            } else {
+                                for (const el of nonSelectableText) {
+                                    el.remove();
+                                }
                             }
                             workspace.scopeManager.promoteContent('paragraph:main');
                         } else {
@@ -184,16 +188,30 @@ export const text = new FeatureSpec<
                 default:
                     {
                         const divs: HTMLElement[] = [];
+                        let firstAllowed = false;
                         for (let i = 0; i < depth; i++) {
                             const verseDiv = workspace.scopeManager.pop('verses').root;
                             if (verseInRange(workspace, verseDiv.getAttribute('data-verse')!)) {
                                 divs.push(verseDiv);
+                                if (i + 1 === depth) {
+                                    firstAllowed = true;
+                                }
                             }
                         }
 
-                        const orphans = getOrphans(
-                            workspace.scopeManager.top('paragraph:main').root
+                        const paragraphDiv = workspace.scopeManager.top('paragraph:main').root;
+
+                        const nonSelectableText = paragraphDiv.querySelectorAll(
+                            'div.txs:not([data-verse])'
                         );
+
+                        if (!firstAllowed) {
+                            for (const el of nonSelectableText) {
+                                el.remove();
+                            }
+                        }
+
+                        const orphans = getOrphans(paragraphDiv);
 
                         if (orphans.length) {
                             const orphanedPhrases = orphans.concat(

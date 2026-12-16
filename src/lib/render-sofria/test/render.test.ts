@@ -1372,7 +1372,7 @@ describe('verse ranges', () => {
     const renderWithRange = (range: { start: number; end?: number }, options?: RenderOptions) =>
         renderUsfm(
             `\\mt Genesis\n${chapter(
-                `\\q1 \\v 1 One. \\q2 \\v 2 Two.\n\\s1 Heading\n\\p \\v 3-4 Three and Four. \\v 5 Five.`
+                `\\q1 Intro text. \\v 1 One. \\q2 \\v 2 Two.\n\\s1 Heading\n\\p \\v 3-4 Three and Four. \\v 5 Five.`
             )}`,
             { ...options, verseRange: { start: range.start, end: range.end ?? range.start } }
         );
@@ -1402,6 +1402,11 @@ describe('verse ranges', () => {
     test('heading is excluded if following verse is excluded', () => {
         const root = renderWithRange({ start: 5 });
         expect(root.querySelector('div.s')).toBe(null);
+    });
+
+    test('verse-less text is excluded if following verse is excluded', () => {
+        const root = renderWithRange({ start: 2 });
+        expect(root.querySelector('div.txs:not([data-verse])')).toBe(null);
     });
 
     test('footer is excluded even if last verse is included', () => {
