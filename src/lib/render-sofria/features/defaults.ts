@@ -34,6 +34,16 @@ export const defaults = new FeatureSpec<SharedTextScratch>('Default', {
             output.root = workspace.root;
         }
     },
+    startVerses: {
+        stage: 'init',
+        details: ({ context, workspace }) => ({
+            v: getElement(context).atts['number']
+        }),
+        guard: ({ workspace }) => renderIfRegularOrIfHackedIntro(workspace),
+        action({ workspace }) {
+            workspace.currentTextPosition.markPhrase = true;
+        }
+    },
     endVerses: [
         {
             stage: 'init',
@@ -44,6 +54,7 @@ export const defaults = new FeatureSpec<SharedTextScratch>('Default', {
             guard: ({ workspace }) => renderIfRegularOrIfHackedIntro(workspace),
             action({ workspace }) {
                 terminatePhrase(workspace);
+                workspace.currentTextPosition.markPhrase = true;
             }
         },
         {
@@ -73,6 +84,7 @@ export const defaults = new FeatureSpec<SharedTextScratch>('Default', {
                     }
                 }
                 workspace.currentTextPosition.verse = NONE;
+                workspace.currentTextPosition.markPhrase = false;
             }
         }
     ],

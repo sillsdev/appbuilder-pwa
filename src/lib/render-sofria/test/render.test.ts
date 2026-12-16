@@ -596,7 +596,6 @@ describe('headings', () => {
         expect(d.nextElementSibling?.getAttribute('data-verse')).toBe('1');
     });
 
-    // #1188: text before the first verse must not be selectable or get a 'none'-based id
     test('\\d before verse 1 is not selectable', () => {
         const root = renderUsfm('\\c 1\n\\d A psalm of David.\n\\q1\n\\v 1 Text.\n');
         const d = root.querySelector('div.d')!;
@@ -608,9 +607,7 @@ describe('headings', () => {
         );
     });
 
-    // this likely should be handled in ISSUE #1209
-    // I'm not fully convinced this behavior is necessary, or even likely to be encountered - Aidan
-    test.fails('text in a paragraph before verse 1 is not selectable', () => {
+    test('text in a paragraph before verse 1 is not selectable', () => {
         const root = renderUsfm('\\c 1\n\\p Before any verse.\n\\v 1 Text.\n');
         expect(root.querySelector('[id^="none"]')).toBeNull();
         const selectable = [...root.querySelectorAll('div.seltxt')].map((d) => d.textContent);
@@ -628,6 +625,9 @@ describe('headings', () => {
         const root = renderUsfm('\\c 1\n\\d \\v 1 A psalm of David.\n\\q1\n\\v 2 Text.\n');
         expect(root.querySelector('div.d span.v')?.textContent).toBe('1');
         expect(root.querySelector('div.d')?.textContent).toContain('A psalm of David.');
+        const verse = root.querySelector('[data-verse="1"][data-phrase="a"]');
+        expect(verse).not.toBe(null);
+        expect(verse?.classList.contains('seltxt')).toBe(true);
     });
 
     test('\\cd renders a chapter description', () => {
@@ -1592,8 +1592,8 @@ describe('verses continued into a paragraph that starts another verse', () => {
                 '\\c 1\n\\d A title.\n\\p Intro text \\v 1 One.\n\\p More.\n\\v 2 Two.\n',
                 { attachHoverListeners: true }
             );
-            const none = [...root.querySelectorAll('[data-verse="none"][data-phrase]')];
-            expect(none.length).toBe(1);
+            const none = [...root.querySelectorAll('div.txs:not([data-verse])')];
+            expect(none.length).toBe(2);
             over(none.find((el) => el.textContent?.includes('Intro'))!);
             expect(hovered(root).filter((h) => h.startsWith(NONE))).toEqual([]);
         });

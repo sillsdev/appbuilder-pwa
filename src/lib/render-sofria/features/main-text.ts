@@ -9,7 +9,6 @@ import { extractClassName, getBlock, getElement, getSequence, matchSequence } fr
 import {
     addPhrases,
     getPhraseDiv,
-    parseVerseRange,
     terminatePhrase,
     verseInRange,
     type SharedTextScratch
@@ -150,6 +149,10 @@ export const text = new FeatureSpec<
                         const verseDiv = workspace.scopeManager.pop('verses').root;
                         const paragraphDiv = workspace.scopeManager.top('paragraph:main').root;
 
+                        const nonSelectableText = !!paragraphDiv.querySelector(
+                            'div.txs:not([data-verse])'
+                        );
+
                         const orphans = getOrphans(paragraphDiv);
 
                         if (orphans.length) {
@@ -157,7 +160,9 @@ export const text = new FeatureSpec<
                                 workspace.scratch.verses?.orphanedPhrases ?? []
                             );
                             addToScratchPad(workspace.scratch, 'verses', { orphanedPhrases });
+                        }
 
+                        if (orphans.length || nonSelectableText) {
                             if (verseInRange(workspace, verseDiv.getAttribute('data-verse')!)) {
                                 workspace.scopeManager.appendContent(verseDiv);
                             }
