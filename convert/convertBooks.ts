@@ -267,6 +267,7 @@ function removeMissingFigures(
             // \fig Caption|filename.jpg\fig*
             imageSource = parts[1];
         }
+        imageSource = imageSource.trim();
 
         // Check if the image source is missing
         if (isImageMissing(imageSource)) {
@@ -339,6 +340,13 @@ function addParagraphMarkersAroundTableRows(
     return text.replace(/((?:\\tr [^\n]*\n)+)/g, '\n\\p\n$1\\p\n');
 }
 
+function isInsideAudioClip(line: string, index: number): boolean {
+    const before = line.slice(0, index);
+    const clipStart = before.lastIndexOf('\\zaudioc-s');
+    const clipEnd = before.lastIndexOf('\\zaudioc-e');
+    return clipStart > clipEnd && line.indexOf('\\zaudioc-e', index) !== -1;
+}
+
 function moveFigureToNextNonVerseMarker(
     text: string,
     _bcId: string,
@@ -359,8 +367,11 @@ function moveFigureToNextNonVerseMarker(
             }
         }
 
-        const figureMatches = line.match(/(\\fig.*?\\fig\*)/g);
-        if (figureMatches) {
+        // Figures inside an audio clip (\zaudioc-s ... \zaudioc-e) stay with the clip
+        const figureMatches = [...line.matchAll(/\\fig.*?\\fig\*/g)]
+            .filter((match) => !isInsideAudioClip(line, match.index))
+            .map((match) => match[0]);
+        if (figureMatches.length > 0) {
             // Remove the figure content from the current line and add it to the carry over list
             let modifiedLine = line;
             figureMatches.forEach((figure) => {
