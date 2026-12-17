@@ -1,4 +1,4 @@
-import { FeatureSpec, renderIfRegularOrIfHackedIntro } from '../common';
+import { FeatureSpec, NONE, renderIfRegularOrIfHackedIntro } from '../common';
 import { extractClassName, getBlock, getSequence, matchBlock, matchSequence } from './common';
 import { renderBlock } from './common/grafts';
 import { addPhrases, isTopWrapper, type SharedTextScratch } from './common/text';
@@ -18,7 +18,7 @@ export const titles = new FeatureSpec<SharedTextScratch>('Titles', {
         action({ workspace }) {
             const div = document.createElement('div');
             div.setAttribute('data-verse', 'title');
-            div.setAttribute('data-phrase', 'none');
+            div.setAttribute('data-phrase', NONE);
             div.classList.add('scroll-item');
             workspace.scopeManager.push('sequence:title', div);
         }

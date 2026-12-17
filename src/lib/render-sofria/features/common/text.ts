@@ -1,4 +1,4 @@
-import { addToScratchPad, type RenderWorkspace } from '$lib/render-sofria/common';
+import { addToScratchPad, NONE, type RenderWorkspace } from '$lib/render-sofria/common';
 import { createLetterIndex, phraseTerminated, subdividePhrases } from '$lib/render-sofria/util';
 
 export type SharedTextScratch = {
@@ -39,7 +39,12 @@ export function getPhraseDiv(
         } else if (
             newPhrase &&
             workspace.viewSettings.isBibleBook &&
-            !(workspace.scopeManager.has('inlineGraft') || workspace.scopeManager.has('blockGraft'))
+            !(
+                workspace.scopeManager.has('inlineGraft') ||
+                workspace.scopeManager.has('blockGraft')
+            ) &&
+            workspace.currentTextPosition.markPhrase &&
+            workspace.currentTextPosition.verse !== NONE
         ) {
             phraseDiv.id = workspace.currentTextPosition.verse + phraseIndex;
             phraseDiv.setAttribute('data-verse', workspace.currentTextPosition.verse);
@@ -50,6 +55,9 @@ export function getPhraseDiv(
                 (workspace.currentTextPosition.phraseIndex ?? 0) + 1;
         } else {
             phraseDiv.classList.add('txs');
+            if (workspace.currentTextPosition.verse === NONE) {
+                //phraseDiv.setAttribute('data-verse', NONE);
+            }
         }
     }
     return phraseDiv;

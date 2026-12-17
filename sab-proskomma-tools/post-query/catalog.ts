@@ -42,10 +42,13 @@ const parseChapterVerseMapInDocSets = (_ref: docSetsType) => {
                 const chaptersVersesObject: { [chapter: string]: any } = {};
 
                 document?.cvNumbers?.forEach(({ chapter, verses }: { [chapter: string]: any }) => {
-                    const versesObject: { [number: string]: number } = {};
-
-                    verses.forEach(({ number, range }: { [number: string]: number }) => {
-                        versesObject[number] = range;
+                    // verses should be handled as strings instead of number here, so ranges are handled appropriately
+                    const versesObject: Record<string, string> = {};
+                    verses.forEach(({ number, range }: Record<string, unknown>) => {
+                        const i = `${number}`;
+                        if (i !== '0') {
+                            versesObject[i] = `${range}`;
+                        }
                     });
                     chaptersVersesObject[chapter] = versesObject;
                 });

@@ -1,9 +1,14 @@
-import { addToScratchPad, FeatureSpec, noaction, renderIfRegularOrIfHackedIntro } from '../common';
+import {
+    addToScratchPad,
+    FeatureSpec,
+    noaction,
+    NONE,
+    renderIfRegularOrIfHackedIntro
+} from '../common';
 import { extractClassName, getBlock, getElement, getSequence, matchSequence } from './common';
 import {
     addPhrases,
     getPhraseDiv,
-    parseVerseRange,
     terminatePhrase,
     verseInRange,
     type SharedTextScratch
@@ -61,6 +66,10 @@ export const text = new FeatureSpec<
             }
 
             workspace.scopeManager.push('paragraph:main', paragraphDiv);
+
+            if (paraClass === 'd') {
+                workspace.currentTextPosition.markPhrase = false;
+            }
         }
     },
     endParagraph: {
@@ -71,7 +80,7 @@ export const text = new FeatureSpec<
         }),
         guard: ({ context, workspace }) =>
             matchSequence(context, 'main') && renderIfRegularOrIfHackedIntro(workspace),
-        action({ workspace }) {
+        action({ context, workspace }) {
             function getOrphans(paragraphDiv: HTMLElement) {
                 const orphans = Array.from(
                     paragraphDiv.querySelectorAll(
@@ -117,7 +126,7 @@ export const text = new FeatureSpec<
                         const el = workspace.scopeManager.at(0).root.querySelector('[data-verse]');
                         const verse = el?.getAttribute('data-verse');
                         const verseDiv =
-                            verse && verse !== 'none'
+                            verse && verse !== NONE
                                 ? workspace.scopeManager
                                       .at(1)
                                       .root.querySelector(`[data-verse="${verse}"]`)
@@ -140,6 +149,10 @@ export const text = new FeatureSpec<
                         const verseDiv = workspace.scopeManager.pop('verses').root;
                         const paragraphDiv = workspace.scopeManager.top('paragraph:main').root;
 
+                        const nonSelectableText = paragraphDiv.querySelectorAll(
+                            'div.txs:not([data-verse])'
+                        );
+
                         const orphans = getOrphans(paragraphDiv);
 
                         if (orphans.length) {
@@ -147,9 +160,15 @@ export const text = new FeatureSpec<
                                 workspace.scratch.verses?.orphanedPhrases ?? []
                             );
                             addToScratchPad(workspace.scratch, 'verses', { orphanedPhrases });
+                        }
 
+                        if (orphans.length || nonSelectableText.length) {
                             if (verseInRange(workspace, verseDiv.getAttribute('data-verse')!)) {
                                 workspace.scopeManager.appendContent(verseDiv);
+                            } else {
+                                for (const el of nonSelectableText) {
+                                    el.remove();
+                                }
                             }
                             workspace.scopeManager.promoteContent('paragraph:main');
                         } else {
@@ -169,16 +188,30 @@ export const text = new FeatureSpec<
                 default:
                     {
                         const divs: HTMLElement[] = [];
+                        let firstAllowed = false;
                         for (let i = 0; i < depth; i++) {
                             const verseDiv = workspace.scopeManager.pop('verses').root;
                             if (verseInRange(workspace, verseDiv.getAttribute('data-verse')!)) {
                                 divs.push(verseDiv);
+                                if (i + 1 === depth) {
+                                    firstAllowed = true;
+                                }
                             }
                         }
 
-                        const orphans = getOrphans(
-                            workspace.scopeManager.top('paragraph:main').root
+                        const paragraphDiv = workspace.scopeManager.top('paragraph:main').root;
+
+                        const nonSelectableText = paragraphDiv.querySelectorAll(
+                            'div.txs:not([data-verse])'
                         );
+
+                        if (!firstAllowed) {
+                            for (const el of nonSelectableText) {
+                                el.remove();
+                            }
+                        }
+
+                        const orphans = getOrphans(paragraphDiv);
 
                         if (orphans.length) {
                             const orphanedPhrases = orphans.concat(
@@ -198,6 +231,10 @@ export const text = new FeatureSpec<
                         }
                     }
                     break;
+            }
+
+            if (extractClassName(getBlock(context)) === 'd') {
+                workspace.currentTextPosition.markPhrase = true;
             }
         }
     },

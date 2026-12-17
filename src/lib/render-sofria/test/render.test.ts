@@ -1,6 +1,7 @@
 import type { AnchorReference } from '$lib/scripts/scripture-reference-utils';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { parseCustomTags } from '../../../../convert/convertConfig';
+import { NONE } from '../common';
 import { renderUsfm, type RenderOptions } from './renderUsfm';
 
 // $lib/data/audio spawns a Web Worker at import time; render-sofria only needs these two functions
@@ -603,10 +604,38 @@ describe('headings', () => {
         expect(d.nextElementSibling?.getAttribute('data-verse')).toBe('1');
     });
 
+    test('\\d before verse 1 is not selectable', () => {
+        const root = renderUsfm('\\c 1\n\\d A psalm of David.\n\\q1\n\\v 1 Text.\n');
+        const d = root.querySelector('div.d')!;
+        expect(d.querySelector('.seltxt')).toBeNull();
+        expect(d.querySelector('[data-verse]')).toBeNull();
+        expect(root.querySelector('[id^="none"]')).toBeNull();
+        expect(root.querySelector('div[data-verse="1"] div.seltxt')?.textContent).toContain(
+            'Text.'
+        );
+    });
+
+    test('text in a paragraph before verse 1 is not selectable', () => {
+        const root = renderUsfm('\\c 1\n\\p Before any verse.\n\\v 1 Text.\n');
+        expect(root.querySelector('[id^="none"]')).toBeNull();
+        const selectable = [...root.querySelectorAll('div.seltxt')].map((d) => d.textContent);
+        expect(selectable.join('')).not.toContain('Before any verse.');
+    });
+
+    test('\\d after a verse is not selectable', () => {
+        const root = renderUsfm('\\c 1\n\\p\n\\v 1 One.\n\\d Mid desc\n\\p\n\\v 2 Two.\n');
+        const d = root.querySelector('div.d')!;
+        expect(d.textContent).toContain('Mid desc');
+        expect(d.querySelector('.seltxt')).toBeNull();
+    });
+
     test('\\d containing \\v 1 puts verse 1 inside the title', () => {
         const root = renderUsfm('\\c 1\n\\d \\v 1 A psalm of David.\n\\q1\n\\v 2 Text.\n');
         expect(root.querySelector('div.d span.v')?.textContent).toBe('1');
         expect(root.querySelector('div.d')?.textContent).toContain('A psalm of David.');
+        const verse = root.querySelector('[data-verse="1"][data-phrase="a"]');
+        expect(verse).not.toBe(null);
+        expect(verse?.classList.contains('seltxt')).toBe(true);
     });
 
     test('\\cd renders a chapter description', () => {
@@ -1351,7 +1380,7 @@ describe('verse ranges', () => {
     const renderWithRange = (range: { start: number; end?: number }, options?: RenderOptions) =>
         renderUsfm(
             `\\mt Genesis\n${chapter(
-                `\\q1 \\v 1 One. \\q2 \\v 2 Two.\n\\s1 Heading\n\\p \\v 3-4 Three and Four. \\v 5 Five.`
+                `\\q1 Intro text. \\v 1 One. \\q2 \\v 2 Two.\n\\s1 Heading\n\\p \\v 3-4 Three and Four. \\v 5 Five.`
             )}`,
             { ...options, verseRange: { start: range.start, end: range.end ?? range.start } }
         );
@@ -1381,6 +1410,11 @@ describe('verse ranges', () => {
     test('heading is excluded if following verse is excluded', () => {
         const root = renderWithRange({ start: 5 });
         expect(root.querySelector('div.s')).toBe(null);
+    });
+
+    test('verse-less text is excluded if following verse is excluded', () => {
+        const root = renderWithRange({ start: 2 });
+        expect(root.querySelector('div.txs:not([data-verse])')).toBe(null);
     });
 
     test('footer is excluded even if last verse is included', () => {
@@ -1571,10 +1605,10 @@ describe('verses continued into a paragraph that starts another verse', () => {
                 '\\c 1\n\\d A title.\n\\p Intro text \\v 1 One.\n\\p More.\n\\v 2 Two.\n',
                 { attachHoverListeners: true }
             );
-            const none = [...root.querySelectorAll('[data-verse="none"][data-phrase]')];
-            expect(none.length).toBeGreaterThan(1);
+            const none = [...root.querySelectorAll('div.txs:not([data-verse])')];
+            expect(none.length).toBe(2);
             over(none.find((el) => el.textContent?.includes('Intro'))!);
-            expect(hovered(root).filter((h) => h.startsWith('none'))).toEqual([]);
+            expect(hovered(root).filter((h) => h.startsWith(NONE))).toEqual([]);
         });
     });
 });
