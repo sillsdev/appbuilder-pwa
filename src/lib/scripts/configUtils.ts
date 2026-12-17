@@ -3,44 +3,61 @@ import type {
     BookCollectionConfig,
     BookConfig,
     DictionaryConfig,
+    FeatureConfig,
     FeatureValue,
     ScriptureConfig,
     StyleConfig
 } from '$config';
 
+/**
+ * @param featureTree list of feature records, from highest to lowest precedence
+ * @param key
+ * @param altKey
+ */
+function resolveFeature(featureTree: (FeatureConfig | undefined)[], key: string, altKey?: string) {
+    let value: FeatureValue = 'inherit';
+    let i = 0;
+    while (value === 'inherit' && i < featureTree.length) {
+        const config = featureTree[i];
+        if (config) {
+            let feature = config[key];
+            if (altKey && (feature === 'inherit' || feature == null)) {
+                feature = config[altKey];
+            }
+
+            if (feature != null) {
+                value = feature;
+            }
+        }
+        i++;
+    }
+
+    if (value === 'inherit') {
+        console.error(`Failed to resolve feature ${key}${altKey ? ` (alt: ${altKey})` : ''}!`);
+        return undefined;
+    }
+
+    return value;
+}
+
 export function getFeatureValueBoolean(
     config: ScriptureConfig,
     feature: string,
-    bc: string,
-    book: string
+    collectionId: string,
+    bookId: string,
+    bookTabIdx: number | null
 ): boolean {
     let returnValue = false;
-    let value: any = '';
-    if (config.mainFeatures[feature] != null) {
-        value = config.mainFeatures[feature];
-    }
-    const bookCollectionFeatures = config.bookCollections?.find((x) => x.id === bc)?.features;
-    if (bookCollectionFeatures != null) {
-        const bookCollectionFeature = bookCollectionFeatures[feature];
-        if (bookCollectionFeature != null && bookCollectionFeature != 'inherit') {
-            value = bookCollectionFeatures[feature];
-        }
-    }
-    const bookFeatures = config.bookCollections
-        ?.find((x) => x.id === bc)
-        ?.books.find((x) => x.id === book)?.features;
-    if (bookFeatures != null) {
-        const bookFeature = bookFeatures[feature];
-        if (
-            feature === 'show-border-intro' &&
-            bookFeature === 'inherit' &&
-            config.mainFeatures['show-border'] != null
-        ) {
-            value = config.mainFeatures['show-border'];
-        } else if (bookFeature != null && bookFeature !== 'inherit') {
-            value = bookFeatures[feature];
-        }
-    }
+
+    const collection = config.bookCollections?.find((x) => x.id === collectionId);
+    const book = collection?.books.find((x) => x.id === bookId);
+    const bookTab = bookTabIdx !== null ? book?.bookTabs?.tabs[bookTabIdx] : undefined;
+
+    const value = resolveFeature(
+        [bookTab?.features, book?.features, collection?.features, config.mainFeatures],
+        feature,
+        feature === 'show-border-intro' ? 'show-border' : undefined
+    );
 
     if (value === true || value === 'yes' || value === 'true') {
         returnValue = true;
@@ -52,44 +69,37 @@ export function getFeatureValueBoolean(
 export function getFeatureValueString(
     config: ScriptureConfig,
     feature: string,
-    bc: string,
-    book: string
+    collectionId: string,
+    bookId: string,
+    bookTabIdx: number | null
 ): string {
-    let value = '';
-    if (config.mainFeatures[feature] != null) {
-        value = config.mainFeatures[feature] as string;
-    }
-    const bookCollectionFeatures = config.bookCollections?.find((x) => x.id === bc)?.features;
-    if (bookCollectionFeatures != null) {
-        const bookCollectionFeature = bookCollectionFeatures[feature];
-        if (bookCollectionFeature != null && bookCollectionFeature != 'inherit') {
-            value = bookCollectionFeatures[feature] as string;
-        }
-    }
-    const bookFeatures = config.bookCollections
-        ?.find((x) => x.id === bc)
-        ?.books.find((x) => x.id === book)?.features;
-    if (bookFeatures != null) {
-        const bookFeature = bookFeatures[feature];
-        if (bookFeature != null && bookFeature !== 'inherit') {
-            value = bookFeatures[feature] as string;
-        }
-    }
+    const collection = config.bookCollections?.find((x) => x.id === collectionId);
+    const book = collection?.books.find((x) => x.id === bookId);
+    const bookTab = bookTabIdx !== null ? book?.bookTabs?.tabs[bookTabIdx] : undefined;
+
+    const value = resolveFeature(
+        [bookTab?.features, book?.features, collection?.features, config.mainFeatures],
+        feature,
+        feature === 'show-border-intro' ? 'show-border' : undefined
+    ) as string;
     // console.log('getFeatureValueString %o %o', feature, value);
-    return value;
+    return value ?? '';
 }
 export function checkFeatureValueIs(
     config: ScriptureConfig,
     feature: string,
     expectedValue: FeatureValue,
     bc: string,
-    book: string
+    book: string,
+    bookTab: number | null
 ) {
     expectedValue = expectedValue.toString();
     if (['true', 'false'].includes(expectedValue)) {
-        return getFeatureValueBoolean(config, feature, bc, book).toString() === expectedValue;
+        return (
+            getFeatureValueBoolean(config, feature, bc, book, bookTab).toString() === expectedValue
+        );
     } else {
-        return getFeatureValueString(config, feature, bc, book) === expectedValue;
+        return getFeatureValueString(config, feature, bc, book, bookTab) === expectedValue;
     }
 }
 export function hasFeature(config: AppConfig, feature: string) {

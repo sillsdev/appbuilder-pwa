@@ -399,13 +399,15 @@ function getFootnoteCallerCharacter(
             workspace.config,
             `${footnoteType}-caller-type`,
             workspace.stores.references.collection,
-            workspace.stores.references.book
+            workspace.stores.references.book,
+            workspace.stores.references.bookTab > 0 ? workspace.stores.references.bookTab - 1 : null
         ) || 'default';
     const callerNoCallerToAuto = getFeatureValueBoolean(
         workspace.config,
         `${footnoteType}-caller-no-caller-to-auto`,
         workspace.stores.references.collection,
-        workspace.stores.references.book
+        workspace.stores.references.book,
+        workspace.stores.references.bookTab > 0 ? workspace.stores.references.bookTab - 1 : null
     );
 
     let callerSymbol: string | null = initialCallerSymbol;
@@ -417,7 +419,8 @@ function getFootnoteCallerCharacter(
             workspace.config,
             `${footnoteType}-caller-symbol`,
             workspace.stores.references.collection,
-            workspace.stores.references.book
+            workspace.stores.references.book,
+            workspace.stores.references.bookTab > 0 ? workspace.stores.references.bookTab - 1 : null
         );
     } else if (callerType === 'abc') {
         callerSymbol = '+';

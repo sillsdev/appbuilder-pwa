@@ -402,19 +402,22 @@ LOGGING:
                     scriptureConfig,
                     'crossref-caller-type',
                     references.collection,
-                    references.book
+                    references.book,
+                    references.bookTab > 0 ? references.bookTab - 1 : null
                 );
                 callerCustomSymbol = getFeatureValueString(
                     scriptureConfig,
                     'crossref-caller-symbol',
                     references.collection,
-                    references.book
+                    references.book,
+                    references.bookTab > 0 ? references.bookTab - 1 : null
                 );
                 callerNoCallerToAuto = getFeatureValueBoolean(
                     scriptureConfig,
                     'crossref-caller-no-caller-to-auto',
                     references.collection,
-                    references.book
+                    references.book,
+                    references.bookTab > 0 ? references.bookTab - 1 : null
                 );
                 break;
 
@@ -423,19 +426,22 @@ LOGGING:
                     scriptureConfig,
                     'footnote-caller-type',
                     references.collection,
-                    references.book
+                    references.book,
+                    references.bookTab > 0 ? references.bookTab - 1 : null
                 );
                 callerCustomSymbol = getFeatureValueString(
                     scriptureConfig,
                     'footnote-caller-symbol',
                     references.collection,
-                    references.book
+                    references.book,
+                    references.bookTab > 0 ? references.bookTab - 1 : null
                 );
                 callerNoCallerToAuto = getFeatureValueBoolean(
                     scriptureConfig,
                     'footnote-caller-no-caller-to-auto',
                     references.collection,
-                    references.book
+                    references.book,
+                    references.bookTab > 0 ? references.bookTab - 1 : null
                 );
                 break;
         }
@@ -662,7 +668,8 @@ LOGGING:
                 scriptureConfig,
                 'chapter-number-format',
                 references.collection,
-                references.book
+                references.book,
+                references.bookTab > 0 ? references.bookTab - 1 : null
             );
             if (chapterNumberFormatSetting === 'drop-cap') {
                 workspace.paragraphDiv.className = 'm';
@@ -2184,7 +2191,8 @@ LOGGING:
                                             scriptureConfig,
                                             'show-chapter-numbers',
                                             references.collection,
-                                            references.book
+                                            references.book,
+                                            references.bookTab > 0 ? references.bookTab - 1 : null
                                         )
                                     ) {
                                         workspace.chapterNumText = numerals.formatNumber(
@@ -2205,7 +2213,10 @@ LOGGING:
                                                     scriptureConfig,
                                                     'chapter-number-format',
                                                     references.collection,
-                                                    references.book
+                                                    references.book,
+                                                    references.bookTab > 0
+                                                        ? references.bookTab - 1
+                                                        : null
                                                 );
                                             if (chapterNumberFormatSetting === 'drop-cap') {
                                                 workspace.paragraphDiv.className = 'm';

@@ -37,7 +37,10 @@ export const chapterNumber = new FeatureSpec<{ mark?: MarkScratch }>(
                             workspace.config,
                             'chapter-number-format',
                             workspace.stores.references.collection,
-                            workspace.stores.references.book
+                            workspace.stores.references.book,
+                            workspace.stores.references.bookTab > 0
+                                ? workspace.stores.references.bookTab - 1
+                                : null
                         ) === 'drop-cap';
 
                     addToScratchPad(workspace.scratch, 'mark', { chapterNumText, deferChapterNum });

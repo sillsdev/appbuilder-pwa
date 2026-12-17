@@ -151,6 +151,17 @@ concern of the caller, not the pager).
             }
         }
 
+        // The panel just left still has the settings it had while active. If it shows a
+        // different book, rebuild it so that book-specific state (e.g. the selected book
+        // tab) matches what navigating back to it will produce.
+        if (direction === 1 && hasPrev && $refs.prev.book !== $refs.book) {
+            idx = panels_X.indexOf(Math.min(...panels_X));
+            settingsCache[idx] = { ...setSideSettings(viewSettings, 'prev') };
+        } else if (direction === -1 && hasNext && $refs.next.book !== $refs.book) {
+            idx = panels_X.indexOf(Math.max(...panels_X));
+            settingsCache[idx] = { ...setSideSettings(viewSettings, 'next') };
+        }
+
         settingsCache.forEach((p) => {
             p.isActivePanel = false;
         });
