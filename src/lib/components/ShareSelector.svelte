@@ -7,7 +7,7 @@ A component providing a dropdown where you can choose to download audio or video
     import { scriptureConfig } from '$assets/config';
     import { getBook, logShareContent } from '$lib/data/analytics';
     import { getAudioSourceInfo } from '$lib/data/audio';
-    import { shareAudio, shareText } from '$lib/data/share';
+    import { getCopyShareText, shareAudio, shareText } from '$lib/data/share';
     import {
         appOnline,
         convertStyle,
@@ -46,7 +46,7 @@ A component providing a dropdown where you can choose to download audio or video
         )?.copyShareMessage;
         shareText(
             scriptureConfig.name ?? '',
-            text + '\n' + reference + (copyShareMessage ? '\n' + copyShareMessage : ''),
+            getCopyShareText(text, reference, copyShareMessage),
             book + '.txt'
         );
         logShareContent('Text', bookCol, bookAbbrev ?? '', reference);
