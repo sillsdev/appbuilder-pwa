@@ -9,6 +9,7 @@ Enables users to copy, highlight, bookmark, share, and annotate selected verses.
     import { checkAudioAvailability, playVerses } from '$lib/data/audio';
     import { addBookmark, findBookmark, removeBookmark } from '$lib/data/bookmarks';
     import { addHighlights, removeHighlights } from '$lib/data/highlights';
+    import { getCopyShareText } from '$lib/data/share';
     import {
         audioActive,
         backgroundColor,
@@ -123,10 +124,14 @@ Enables users to copy, highlight, bookmark, share, and annotate selected verses.
     }
 
     async function copy() {
-        var copyText =
-            (await selectedVerses.getCompositeText()) +
-            '\n' +
-            selectedVerses.getCompositeReference();
+        const copyShareMessage = scriptureConfig.bookCollections?.find(
+            (x) => x.id === $selectedVerses[0].collection
+        )?.copyShareMessage;
+        const copyText = getCopyShareText(
+            await selectedVerses.getCompositeText(),
+            selectedVerses.getCompositeReference(),
+            copyShareMessage
+        );
         navigator.clipboard.writeText(copyText);
         oncopy(copyText);
         selectedVerses.reset();

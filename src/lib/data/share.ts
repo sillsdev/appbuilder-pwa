@@ -2,6 +2,11 @@ function createShareFile(text: string, filename: string) {
     return new File([text], filename, { type: 'text/plain' });
 }
 
+/** The text used when copying or sharing verses: verses, reference, and the collection's message (if any) */
+export function getCopyShareText(text: string, reference: string, copyShareMessage?: string) {
+    return text + '\n' + reference + (copyShareMessage ? '\n' + copyShareMessage : '');
+}
+
 export async function shareText(
     title: string,
     text: string,
