@@ -25,3 +25,18 @@ export function updateAudioHighlights(
     }
     return highlighted;
 }
+
+export function createHighlightScroller(makeVisible: (element: HTMLElement) => void) {
+    let currentVerse = '';
+    return (highlighted: HTMLElement[]) => {
+        const element = highlighted[highlighted.length - 1];
+        if (!element) {
+            return;
+        }
+        const verseSegment = `${element.dataset.verse}-${element.dataset.phrase}`;
+        if (verseSegment !== currentVerse) {
+            currentVerse = verseSegment;
+            makeVisible(element);
+        }
+    };
+}

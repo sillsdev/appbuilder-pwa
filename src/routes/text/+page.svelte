@@ -81,7 +81,7 @@
     import { resolve } from '$lib/utils/paths';
     import { onDestroy, onMount } from 'svelte';
     import type { PageData } from './$types';
-    import { updateAudioHighlights } from './audioHighlights';
+    import { createHighlightScroller, updateAudioHighlights } from './audioHighlights';
 
     const illustrationURLs = import.meta.glob('./*', {
         eager: true,
@@ -372,17 +372,7 @@
         return null;
     }
     const highlightColor = $derived($themeColors['TextHighlightColor']);
-    let currentVerse = '';
-    /**updates highlight*/
-    const updateHighlight = (elementIds: string[], color: string) => {
-        for (const element of updateAudioHighlights(activePanel, elementIds, color)) {
-            const verseSegment = `${element.dataset.verse}-${element.dataset.phrase}`;
-            if (verseSegment !== currentVerse) {
-                currentVerse = verseSegment;
-                makeElementVisible(element);
-            }
-        }
-    };
+    const scrollToHighlight = createHighlightScroller(makeElementVisible);
 
     $effect(() => {
         if (bookType !== 'songs') {
@@ -424,7 +414,9 @@
         }
     });
     $effect(() => {
-        updateHighlight($audioHighlightElements, highlightColor);
+        scrollToHighlight(
+            updateAudioHighlights(activePanel, $audioHighlightElements, highlightColor)
+        );
     });
     $effect(() => {
         updateAudioPlayer($refs);
