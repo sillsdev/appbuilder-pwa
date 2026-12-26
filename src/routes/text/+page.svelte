@@ -81,6 +81,7 @@
     import { resolve } from '$lib/utils/paths';
     import { onDestroy, onMount } from 'svelte';
     import type { PageData } from './$types';
+    import { createHighlightScroller, updateAudioHighlights } from './audioHighlights';
 
     const illustrationURLs = import.meta.glob('./*', {
         eager: true,
@@ -371,39 +372,7 @@
         return null;
     }
     const highlightColor = $derived($themeColors['TextHighlightColor']);
-    let currentVerse = '';
-    /**updates highlight*/
-    const updateHighlight = (elementIds: string[], color: string) => {
-        let container = activePanel?.getElementsByClassName('container')[0];
-        // Remove highlighting for currently highlighted verses
-        const elements = container?.getElementsByClassName('highlighting');
-        for (let i = 0; i < (elements?.length ?? 0); i++) {
-            const element = elements![i];
-            const node = element.getAttributeNode('style');
-            if (node) {
-                element.removeAttributeNode(node);
-            }
-            element.classList.remove('highlighting');
-        }
-
-        for (const elementId of elementIds) {
-            let containsAlpha = /[a-z]/.test(elementId);
-            const adjustedId = containsAlpha ? elementId : elementId + 'a';
-            const element = activePanel?.querySelector(`[id="${adjustedId}"]`);
-            if (!element) {
-                break;
-            }
-            element.setAttribute('style', 'background-color: ' + color + ';');
-            element.classList.add('highlighting');
-            const verseSegment = `${element?.getAttribute('data-verse')}-${element?.getAttribute(
-                'data-phrase'
-            )}`;
-            if (verseSegment !== currentVerse) {
-                currentVerse = verseSegment;
-                makeElementVisible(element);
-            }
-        }
-    };
+    const scrollToHighlight = createHighlightScroller(makeElementVisible);
 
     $effect(() => {
         if (bookType !== 'songs') {
@@ -445,7 +414,9 @@
         }
     });
     $effect(() => {
-        updateHighlight($audioHighlightElements, highlightColor);
+        scrollToHighlight(
+            updateAudioHighlights(activePanel, $audioHighlightElements, highlightColor)
+        );
     });
     $effect(() => {
         updateAudioPlayer($refs);
